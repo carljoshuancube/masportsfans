@@ -417,6 +417,7 @@ a.btn { text-decoration: none; }
   <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 7h18v3.5a1.5 1.5 0 0 0 0 3V17H3v-3.5a1.5 1.5 0 0 0 0-3z"/><path d="M14 7v10" stroke-dasharray="2 2.5"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z" fill="currentColor"/></symbol>
   <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+  <symbol id="i-fans" viewBox="0 0 24 24"><circle cx="8.5" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M2.5 20c0-3.4 2.8-5.2 6-5.2s6 1.8 6 5.2M15 14.9c3.2-.2 6.5 1 6.5 4.6"/></symbol>
   <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
   <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h11l2-8H6.5"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17.5" cy="19.5" r="1.4"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
@@ -518,7 +519,7 @@ a.btn { text-decoration: none; }
   ];
   NEWS[1].clip = 0;
   function addArticle(r) {
-    NEWS.unshift({ id: r.id, src: r.img, img: "football", tag: "Fan article", title: esc(r.title), date: r.date, ex: esc(r.summary), body: r.body.map(esc) });
+    NEWS.unshift({ id: r.id, remote: r.remote, src: r.img || undefined, img: "football", tag: "Fan article", title: esc(r.title), date: r.date, ex: esc(r.summary), body: r.body.map(esc) });
   }
   NEWS.push({ img: "roar", clip: 2, tag: "Broadcast", title: "Live coverage now beaming into every fan zone", date: "29 Nov", ex: "Satellite-fed big screens bring every kick-off to your watch party.", body: ["From this weekend, every MA Sports Fans watch party gets the same live feed, so fans in different cities can cheer the same goal at the same moment.", "Check the events carousel for the screens near you and book a spot before kick-off."] });
   var LIVE = [];
@@ -580,7 +581,10 @@ a.btn { text-decoration: none; }
       cta: "Shop the kit", title: "Fan <em>shop</em>", type: "shop" },
     { id: "live", label: "Live Commentary", icon: "mic", video: "media/v3.mp4", start: 6, kicker: "Live commentary & fan graphics",
       h1: "Call it.<br><em>Create it.</em>", sub: "Follow the match as it happens, then turn the moment into a score card, goal alert, team sheet, formation or meme for Instagram.",
-      cta: "Create a graphic", title: "Choose what to <em>create</em>", type: "studio" }
+      cta: "Create a graphic", title: "Choose what to <em>create</em>", type: "studio" },
+    { id: "fans", label: "Fan Zone", icon: "fans", video: "media/v1.mp4", start: 9, kicker: "The fan wall",
+      h1: "Your wall.<br><em>Your voice.</em>", sub: "Post your match day thoughts, cheer on other fans and climb the loyalty leaderboard.",
+      cta: "Open the fan wall", title: "The <em>fan wall</em>", type: "post" }
   ];
 
   /* ---------- state ---------- */
@@ -602,6 +606,42 @@ a.btn { text-decoration: none; }
   var S = { i: 0, entered: false, locked: false, user: false, cart: [], pending: null, lastWheel: 0, sheetTok: 0 };
   var booking = null;
 
+  /* ---------- fan database (Neon) through /api ---------- */
+  var API = (window.MAF_API || "/api").replace(/\/$/, "");
+  var DEMO_ACCOUNT = JSON.parse(JSON.stringify(account));
+  function tokenGet() { try { return localStorage.getItem("maf.token") || ""; } catch (e) { return ""; } }
+  function tokenSet(t) { try { if (t) localStorage.setItem("maf.token", t); else localStorage.removeItem("maf.token"); } catch (e) {} }
+  S.token = tokenGet();
+  function api(method, path, body) {
+    var hd = { "Content-Type": "application/json" }; if (S.token) hd.Authorization = "Bearer " + S.token;
+    var off = function () { var er = new Error("offline"); er.net = true; return er; };
+    return fetch(API + path, { method: method, headers: hd, body: body ? JSON.stringify(body) : undefined }).then(function (r) {
+      return r.text().then(function (t) {
+        var j; try { j = JSON.parse(t); } catch (e) { throw off(); }
+        if (!r.ok) { var er = new Error(j.error || "Request failed"); er.status = r.status; throw er; }
+        return j;
+      });
+    }, function () { throw off(); });
+  }
+  function ago(iso) {
+    var m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+    if (m < 2) return "Just now"; if (m < 60) return m + " min ago"; if (m < 1440) return Math.round(m / 60) + " h ago";
+    var d = Math.round(m / 1440); return d === 1 ? "Yesterday" : d + " days ago";
+  }
+  function shortDate(iso) { var d = new Date(iso); return d.getDate() + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getMonth()]; }
+  var KIND_ICON = { ticket: "ticket", shop: "bag", wallet: "wallet", post: "bolt", article: "star", welcome: "star", checkin: "pin" };
+  function applyMe(d) {
+    var f = d.fan; account.name = f.displayName; account.balance = f.balance; account.points = f.points;
+    account.tickets = d.tickets.map(function (t) { return { id: esc(t.id), event: esc(t.event), when: esc(t.when), venue: esc(t.venue), zone: esc(t.zone || "General"), qty: t.qty }; });
+    account.activity = d.activity.map(function (a) {
+      var money_ = a.amount != null;
+      return { ic: KIND_ICON[a.kind] || "star", sun: a.kind === "ticket" || a.kind === "shop", t: esc(a.text), s: ago(a.at), a: money_ ? (a.amount < 0 ? "\u2212" : "+") + money(Math.abs(a.amount)) : "+" + a.points + " pts", pos: !money_ || a.amount > 0 };
+    });
+    account.week = d.week.length ? d.week : account.week;
+    S.user = true; setAccountUI();
+  }
+  function failMsg(e) { return e.net ? "Could not reach the fan database." : e.message; }
+
   /* ---------- build UI ---------- */
   var stage = $("#stage"), overlay = $("#overlay");
   $("#menu").innerHTML = SLIDES.map(function (s, i) { return '<button data-act="go" data-i="' + i + '">' + s.label + "</button>"; }).join("");
@@ -613,15 +653,25 @@ a.btn { text-decoration: none; }
     if (type === "news") return '<article class="card" ' + st + '><div class="thumb">' + img + '<span class="tag">' + o.tag + '</span></div><div class="cbody"><h3>' + o.title + '</h3><p class="meta">' + o.date + ' 2026</p><p class="ex">' + o.ex + '</p><div class="row"><button class="link" data-act="news" data-i="' + n + '">Read story ' + ic("arrow") + "</button></div></div></article>";
     if (type === "event") return '<article class="card" ' + st + '><div class="thumb">' + img + '<span class="tag">' + o.tag + '</span><span class="datebadge"><small>' + o.m.toUpperCase() + "</small>" + o.d + '</span></div><div class="cbody"><h3>' + o.title + '</h3><p class="meta">' + o.when + " · " + o.venue + '</p><div class="row"><span class="price"><small>' + (o.price ? "From" : "") + "</small>" + (o.price ? "$" + o.price : "Free") + '</span><button class="btn sm" data-act="book" data-i="' + n + '">' + (o.price ? "Get ticket" : "RSVP") + "</button></div></div></article>";
     if (type === "video") return '<article class="card" ' + st + '><button class="thumb" data-act="play" data-i="' + n + '" aria-label="Play ' + o.title + '">' + img + '<span class="tag sun">' + o.tag + '</span><span class="playbtn"><i>' + ic("play").replace('class="ic"', 'class="ic" style="width:30px;height:30px;fill:currentColor"') + '</i></span><span class="dur">' + o.dur + '</span></button><div class="cbody"><h3>' + o.title + '</h3><p class="meta">' + o.meta + '</p><div class="row"><button class="link" data-act="play" data-i="' + n + '">Watch now ' + ic("arrow") + "</button></div></div></article>";
+    if (type === "post") {
+      if (o.compose) return '<article class="card post" ' + st + '><div class="cbody"><h3>Post to the wall</h3><p class="meta">Earn 5 points for every post</p><textarea id="postText" maxlength="400" rows="5" placeholder="Say something about the match"></textarea><div class="row"><span class="meta">Up to 400 characters</span><button class="btn sm" data-act="post-send">Post</button></div></div></article>';
+      return '<article class="card post" ' + st + '><div class="pic"><span>' + esc(String(o.author || "F").charAt(0).toUpperCase()) + '</span></div><div class="cbody"><h3>' + esc(o.author) + '</h3><p class="meta">' + esc(o.team || "Fan") + " · " + ago(o.at) + '</p><p class="ex">' + esc(o.text) + '</p><div class="row"><button class="link' + (o.liked ? " on" : "") + '" data-act="post-like" data-i="' + n + '">\u2665 <span class="lk">' + o.likes + '</span></button></div></article>';
+    }
     if (type === "studio") return '<article class="card" ' + st + '><div class="thumb">' + img + '<span class="tag sun">' + o.tag + '</span></div><div class="cbody"><h3>' + o.title + '</h3><p class="ex">' + o.desc + '</p><div class="row"><span class="meta">JPEG · 4:5, 1:1 or 9:16</span><button class="btn sm" data-act="studio" data-i="' + n + '">Start</button></div></div></article>';
     return '<article class="card" ' + st + '><div class="thumb">' + img + '<span class="tag">' + o.tag + '</span></div><div class="cbody"><h3>' + o.name + '</h3><p class="meta">Earn ' + Math.round(o.price * 5) + ' loyalty points</p><div class="row"><span class="price">$' + o.price + '</span><button class="btn sm" data-act="add" data-i="' + n + '">Add to cart</button></div></div></article>';
   }
-  var DATA = { news: NEWS, event: EVENTS, video: VIDEOS, shop: SHOP, studio: (window.MAFStudio ? MAFStudio.templates : []) };
+  var POSTS = [{ compose: true },
+    { author: "Tendai M.", team: "Young Warriors", text: "Fan Zone is going to be loud tonight. Who is coming to the watch party?", likes: 12, at: new Date(Date.now() - 3 * 3600e3).toISOString() },
+    { author: "Nomsa D.", team: "Sables", text: "That second half against Rivals was unreal. Rugby night at the terrace was the best yet.", likes: 8, at: new Date(Date.now() - 26 * 3600e3).toISOString() },
+    { author: "Brian K.", team: "Chevrons", text: "T20 fan day on Sunday. Bring a flag and a friend.", likes: 5, at: new Date(Date.now() - 50 * 3600e3).toISOString() }];
+  var LEADERS = [];
+  var DATA = { news: NEWS, event: EVENTS, video: VIDEOS, shop: SHOP, studio: (window.MAFStudio ? MAFStudio.templates : []), post: POSTS };
 
   function extrasFor(id) {
     if (id === "home") return '<span class="chip"><i class="dot"></i> Live now</span><span class="chip">Watch party <b>Fan Zone Central</b></span><span class="chip">214 fans checked in</span>';
     if (id === "events") return '<span class="chip"><b id="countdown">Next kickoff soon</b></span><span class="chip">6 events on sale</span>';
     if (id === "scores") return '<span class="chip"><i class="dot"></i> <span id="liveChip">3 matches live now</span></span><span class="chip">Tap any score below for the match report</span>';
+    if (id === "fans") return LEADERS.slice(0, 3).map(function (l, k) { return '<span class="chip">' + (k + 1) + ". " + esc(l.name) + " · " + l.points.toLocaleString() + " pts</span>"; }).join("") || '<span class="chip">Be the first on the wall</span>';
     if (id === "live") return '<span class="chip"><i class="dot"></i> Live now</span><span class="chip">Young Warriors 1 – 1 Visitors</span><span class="chip">Exports as JPEG with the MA Sports Fans logo</span>';
     return '<span class="chip">5 points per $1</span><span class="chip">Free collection at any watch party</span>';
   }
@@ -731,27 +781,48 @@ a.btn { text-decoration: none; }
       '<form id="loginForm" novalidate><div class="field"><label for="loginUser">Username</label><input id="loginUser" autocomplete="username" autocapitalize="off" value=""></div>' +
       '<div class="field"><label for="loginPass">Password</label><input id="loginPass" type="password" autocomplete="current-password"></div>' +
       '<p class="err" id="loginErr" role="alert"></p><button class="btn" type="submit">Log in</button></form>' +
-      '<p class="hint">Demo account: username <b>Fans</b> · password <b>fans</b></p></div>', "narrow");
+      '<p class="hint">Demo account: username <b>Fans</b> · password <b>fans</b></p><p class="hint"><button class="link" type="button" data-act="signup">New here? Create a free account</button></p></div>', "narrow");
     $("#loginForm").addEventListener("submit", function (e) {
       e.preventDefault();
       var u = $("#loginUser").value.trim(), p = $("#loginPass").value;
-      if (u.toLowerCase() === "fans" && p === "fans") {
-        S.user = true; setAccountUI(); toast("Welcome back, Fans!");
-        var pend = S.pending; S.pending = null;
-        if (pend) pend(); else openDashboard();
-      } else { $("#loginErr").textContent = "That username or password is not right. Try the demo login shown below."; }
+      api("POST", "/auth/login", { username: u, password: p }).then(function (d) {
+        S.token = d.token; tokenSet(d.token); applyMe(d.me); afterLogin();
+      }).catch(function (err) {
+        if (err.net && u.toLowerCase() === "fans" && p === "fans") { S.token = ""; Object.assign(account, JSON.parse(JSON.stringify(DEMO_ACCOUNT))); S.user = true; afterLogin(); }
+        else if (err.net) $("#loginErr").textContent = "The fan database cannot be reached from here. The demo login below still works.";
+        else $("#loginErr").textContent = err.message;
+      });
+    });
+  }
+  function afterLogin() {
+    setAccountUI(); toast("Welcome, " + account.name + "!");
+    var pend = S.pending; S.pending = null; if (pend) pend(); else openDashboard();
+  }
+  function openSignup() {
+    openSheet('<div class="login"><img src="img/logo.png" alt="MA Sports Fans!"><h2>Join the <em>fans</em></h2><p class="muted" style="margin:4px 0 0">Free account. Get 100 loyalty points when you join.</p>' +
+      '<form id="signForm" novalidate><div class="field"><label for="sName">Your name</label><input id="sName" autocomplete="name" maxlength="40"></div>' +
+      '<div class="field"><label for="sUser">Username</label><input id="sUser" autocomplete="username" autocapitalize="off" maxlength="24"></div>' +
+      '<div class="field"><label for="sPass">Password (6 or more characters)</label><input id="sPass" type="password" autocomplete="new-password" maxlength="72"></div>' +
+      '<div class="field"><label for="sTeam">Favourite team</label><input id="sTeam" maxlength="60"></div>' +
+      '<p class="err" id="signErr" role="alert"></p><button class="btn" type="submit">Create account</button></form>' +
+      '<p class="hint"><button class="link" type="button" data-act="account">I already have an account</button></p></div>', "narrow");
+    $("#signForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      api("POST", "/auth/register", { username: $("#sUser").value.trim(), password: $("#sPass").value, displayName: $("#sName").value.trim(), team: $("#sTeam").value.trim() }).then(function (d) {
+        S.token = d.token; tokenSet(d.token); applyMe(d.me); afterLogin();
+      }).catch(function (err) { $("#signErr").textContent = err.net ? "Sign-up needs the live fan database, which this page cannot reach right now." : err.message; });
     });
   }
   function setAccountUI() {
     var b = $("#accountBtn");
-    b.innerHTML = S.user ? '<span class="avatar">F</span><span class="lbl">Fans <small>' + account.points.toLocaleString() + " pts</small></span>" : ic("user") + '<span class="lbl">Log in</span>';
+    b.innerHTML = S.user ? '<span class="avatar">' + esc(String(account.name).charAt(0).toUpperCase()) + '</span><span class="lbl">' + esc(account.name) + ' <small>' + account.points.toLocaleString() + " pts</small></span>" : ic("user") + '<span class="lbl">Log in</span>';
   }
   function tier() { return account.points >= 3000 ? "Platinum" : "Gold supporter"; }
   function openDashboard() {
     var tot = account.week.reduce(function (a, w) { return a + w[1]; }, 0), max = Math.max.apply(null, account.week.map(function (w) { return w[1]; }));
     var circ = 2 * Math.PI * 52, prog = Math.min(1, account.points / 3000), left = Math.max(0, 3000 - account.points);
     var tcount = account.tickets.reduce(function (a, t) { return a + t.qty; }, 0);
-    openSheet('<div class="dash-head"><h2>Hey, <em>Fans!</em></h2><span class="tier">' + ic("star") + tier() + '</span><span class="grow"></span><button class="btn ghost sm" data-act="logout">Log out</button></div>' +
+    openSheet('<div class="dash-head"><h2>Hey, <em>' + esc(account.name) + '!</em></h2><span class="tier">' + ic("star") + tier() + '</span><span class="grow"></span><button class="btn ghost sm" data-act="logout">Log out</button></div>' +
       '<div class="dgrid">' +
       '<section class="panel c4"><h3>Wallet balance ' + ic("wallet") + '</h3><div class="bal"><small>$</small>' + account.balance.toFixed(2) + '</div><p class="muted" style="margin:6px 0 0">Spend it on tickets and fan shop orders.</p><div class="row-btns"><button class="btn sm" data-act="topup" data-a="10">+ $10</button><button class="btn sm teal" data-act="topup" data-a="20">+ $20</button><button class="btn sm ghost" data-act="topup" data-a="50">+ $50</button></div></section>' +
       '<section class="panel c4"><h3>Loyalty points ' + ic("star") + '</h3><div class="ringwrap"><svg class="ring" viewBox="0 0 124 124" role="img" aria-label="' + account.points + ' of 3000 points"><circle cx="62" cy="62" r="52" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="12"/><circle cx="62" cy="62" r="52" fill="none" stroke="#ffc928" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + (circ * prog).toFixed(1) + " " + circ.toFixed(1) + '" transform="rotate(-90 62 62)"/><text x="62" y="64" text-anchor="middle">' + account.points.toLocaleString() + '</text><text class="sm" x="62" y="84" text-anchor="middle">POINTS</text></svg><div><b style="font:800 1.2rem var(--font-display);letter-spacing:.06em;text-transform:uppercase">' + (left ? left.toLocaleString() + " to Platinum" : "Platinum unlocked") + '</b><p class="muted" style="margin:4px 0 0;font-size:.92rem">Platinum gets a free scarf and early access to tickets.</p></div></div></section>' +
@@ -790,6 +861,10 @@ a.btn { text-decoration: none; }
   function confirmBooking() {
     var ev = EVENTS[booking.i], z = zones(ev)[booking.z], total = z[1] * booking.q;
     if (total > account.balance) return;
+    if (S.token) {
+      api("POST", "/tickets", { event: booking.i, zone: booking.z, qty: booking.q }).then(function (d) { applyMe(d.me); toast("Booked. See your tickets in the dashboard."); openDashboard(); }).catch(function (e) { toast(failMsg(e)); });
+      return;
+    }
     account.balance -= total; account.points += Math.round(total * 5) + (total ? 0 : 30);
     account.tickets.unshift({ id: code(), event: ev.title, when: ev.when, venue: ev.venue, zone: z[0], qty: booking.q });
     account.activity.unshift({ ic: "ticket", sun: true, t: (total ? "Booked " : "RSVP for ") + ev.title, s: "Just now", a: total ? "−" + money(total) : "+30 pts", pos: !total });
@@ -811,11 +886,47 @@ a.btn { text-decoration: none; }
     if (!S.user) { S.pending = openCart; openLogin("Log in to pay from your wallet."); return; }
     var total = S.cart.reduce(function (a, c) { return a + SHOP[c.i].price * c.q; }, 0);
     if (total > account.balance) return;
+    if (S.token) {
+      api("POST", "/orders", { items: S.cart.map(function (c) { return { i: c.i, q: c.q }; }) }).then(function (d) { applyMe(d.me); S.cart = []; syncCart(); toast("Order placed. Points added."); openDashboard(); }).catch(function (e) { toast(failMsg(e)); });
+      return;
+    }
     account.balance -= total; account.points += Math.round(total * 5);
     account.activity.unshift({ ic: "bag", sun: true, t: "Fan shop order (" + cartCount() + " items)", s: "Just now", a: "−" + money(total), pos: false });
     S.cart = []; syncCart(); setAccountUI(); toast("Order placed. Points added."); openDashboard();
   }
 
+
+
+  /* ---------- fan wall, leaderboard and shared articles ---------- */
+  function loadPosts() {
+    api("GET", "/posts").then(function (d) {
+      POSTS.length = 0; POSTS.push({ compose: true });
+      d.posts.forEach(function (r) { POSTS.push(r); });
+    }).catch(function () {});
+  }
+  function loadLeaders() {
+    api("GET", "/leaderboard").then(function (d) { LEADERS = d.fans; var ex = $('#slide-fans .extras'); if (ex) ex.innerHTML = extrasFor("fans"); }).catch(function () {});
+  }
+  function loadArticles() {
+    api("GET", "/articles").then(function (d) {
+      for (var k = NEWS.length - 1; k >= 0; k--) if (NEWS[k].remote) NEWS.splice(k, 1);
+      d.articles.slice().reverse().forEach(function (a) { addArticle({ id: a.id, title: a.title, summary: a.summary, body: a.body, img: a.image || "", date: shortDate(a.at), remote: 1 }); });
+      buildTickers();
+    }).catch(function () {});
+  }
+  function sendPost() {
+    var ta = $("#postText"), text = ta ? ta.value.trim() : ""; if (!text) { toast("Write something first."); return; }
+    if (!S.user) { S.pending = sendPost; openLogin("Log in to post on the fan wall."); return; }
+    if (S.token) {
+      api("POST", "/posts", { text: text }).then(function (d) { applyMe(d.me); if (ta) ta.value = ""; toast("Posted. +5 points."); loadPosts(); }).catch(function (e) { toast(failMsg(e)); });
+    } else { POSTS.splice(1, 0, { author: account.name, team: "", text: text, likes: 0, at: new Date().toISOString() }); if (ta) ta.value = ""; toast("Posted for this visit. Log in to the live site to keep it."); }
+  }
+  function likePost(n) {
+    var o = POSTS[n]; if (!o || o.compose) return;
+    var upd = function () { $$('[data-act="post-like"][data-i="' + n + '"]').forEach(function (b) { b.classList.add("on"); $(".lk", b).textContent = o.likes; }); };
+    if (S.token && o.id) { api("POST", "/posts/" + o.id + "/like").then(function (d) { o.likes = d.likes; o.liked = true; upd(); }).catch(function (e) { toast(failMsg(e)); }); }
+    else if (!o.liked) { o.likes++; o.liked = true; upd(); }
+  }
 
   /* ---------- tickers ---------- */
   function resultSt(r) { return r.live && r.min != null ? r.min + "'" : (r.st || ""); }
@@ -880,8 +991,8 @@ a.btn { text-decoration: none; }
         case "open": openCarousel(i); break;
         case "close-car": closeCarousel(); break;
         case "scroll": var t = $(".track", slides[S.i]); t.scrollBy({ left: +el.dataset.d * t.clientWidth * 0.8, behavior: "smooth" }); break;
-        case "account": S.user ? openDashboard() : openLogin(); break;
-        case "logout": S.user = false; setAccountUI(); closeSheet(); toast("Logged out. See you at the next watch party."); break;
+        case "account": S.user ? openDashboard() : (overlay.classList.contains("show") ? (closeSheet(), openLogin()) : openLogin()); break;
+        case "logout": S.user = false; S.token = ""; tokenSet(""); Object.assign(account, JSON.parse(JSON.stringify(DEMO_ACCOUNT))); setAccountUI(); closeSheet(); toast("Logged out. See you at the next watch party."); break;
         case "cart": openCart(); break;
         case "close-sheet": closeSheet(); break;
         case "news": openArticle("news", i); break;
@@ -901,7 +1012,12 @@ a.btn { text-decoration: none; }
           if (c.q < 1) S.cart = S.cart.filter(function (x) { return x !== c; });
           syncCart(); openCart(); break;
         case "checkout": checkout(); break;
-        case "topup": account.balance += +el.dataset.a; account.activity.unshift({ ic: "wallet", sun: false, t: "Wallet top-up", s: "Just now", a: "+" + money(+el.dataset.a), pos: true }); toast("Added " + money(+el.dataset.a) + " to your wallet"); openDashboard(); break;
+        case "topup":
+          if (S.token) { api("POST", "/wallet/topup", { amount: +el.dataset.a }).then(function (d) { applyMe(d.me); toast("Added " + money(+el.dataset.a) + " to your wallet"); openDashboard(); }).catch(function (e) { toast(failMsg(e)); }); break; }
+          account.balance += +el.dataset.a; account.activity.unshift({ ic: "wallet", sun: false, t: "Wallet top-up", s: "Just now", a: "+" + money(+el.dataset.a), pos: true }); toast("Added " + money(+el.dataset.a) + " to your wallet"); openDashboard(); break;
+        case "signup": openSignup(); break;
+        case "post-send": sendPost(); break;
+        case "post-like": likePost(i); break;
         case "go-events": closeArticle(); closeSheet(); go(1); setTimeout(function () { openCarousel(1); }, 1100); break;
         case "go-shop": closeSheet(); go(3); setTimeout(function () { openCarousel(3); }, 1100); break;
         case "hide-rotate": $("#rotate").hidden = true; break;
@@ -914,6 +1030,7 @@ a.btn { text-decoration: none; }
     if (!S.entered) { if (e.key === "Enter" && !$("#enterBtn").hidden) enterSite(); return; }
     if (e.key === "Escape") { if (window.MAFStudio && MAFStudio.isOpen()) { MAFStudio.close(); return; } if (articleOpen()) closeArticle(); else if (sheetOpen()) closeSheet(); else closeCarousel(); return; }
     if (sheetOpen()) return;
+    if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
     if (carouselOpen()) { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { var t = $(".track", slides[S.i]); t.scrollBy({ left: (e.key === "ArrowRight" ? 1 : -1) * t.clientWidth * 0.5, behavior: "smooth" }); } return; }
     if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
     if (e.key === "ArrowRight" || e.key === "PageDown") go(S.i + 1, 1);
@@ -962,9 +1079,15 @@ a.btn { text-decoration: none; }
   window.__maf = { go: go, S: S, toast: toast };
   if (window.MAFStudio) {
     MAFStudio.live = function () { return { min: RESULTS[0].min }; };
-    MAFStudio.onSave = function (r) { addArticle(r); buildTickers(); };
+    MAFStudio.onSave = function (r) {
+      addArticle(r); buildTickers();
+      if (!S.token) return false;
+      return api("POST", "/articles", { title: r.title, summary: r.summary, body: r.body, image: r.img }).then(function (d) { applyMe(d.me); return true; }).catch(function (e) { toast("Saved on this device only. " + failMsg(e)); return false; });
+    };
     MAFStudio.onRemove = function (id) { for (var k = NEWS.length - 1; k >= 0; k--) if (NEWS[k].id === id) NEWS.splice(k, 1); buildTickers(); };
   }
   commRender();
+  if (S.token) api("GET", "/me").then(applyMe).catch(function (e) { if (!e.net) { S.token = ""; tokenSet(""); } });
+  loadPosts(); loadLeaders(); loadArticles();
 })();
 </script>

@@ -1,0 +1,70 @@
+{
+  "events": [
+    {
+      "title": "Warriors v Chipolopolo watch party",
+      "when": "Sat 12 Dec · 17:00",
+      "venue": "Fan Zone Central",
+      "price": 12
+    },
+    {
+      "title": "Sables Fan Night",
+      "when": "Fri 18 Dec · 19:30",
+      "venue": "Rugby Club Terrace",
+      "price": 10
+    },
+    {
+      "title": "Chevrons T20 fan day",
+      "when": "Sun 20 Dec · 10:00",
+      "venue": "Cricket Lawn Screens",
+      "price": 8
+    },
+    {
+      "title": "Netball Finals dance-off party",
+      "when": "Sat 9 Jan · 15:00",
+      "venue": "Arena Lounge",
+      "price": 15
+    },
+    {
+      "title": "Community fan day",
+      "when": "Sat 16 Jan · 11:00",
+      "venue": "Community Square",
+      "price": 0
+    },
+    {
+      "title": "Final Whistle roar night",
+      "when": "Sat 30 Jan · 20:00",
+      "venue": "Fan Zone Central",
+      "price": 20
+    }
+  ],
+  "shop": [
+    {
+      "name": "Matchday jersey",
+      "price": 45
+    },
+    {
+      "name": "Supporter tee",
+      "price": 22
+    },
+    {
+      "name": "Hoops rugby shirt",
+      "price": 52
+    },
+    {
+      "name": "Chevrons training cap",
+      "price": 20
+    },
+    {
+      "name": "Netball warm-up bib",
+      "price": 28
+    },
+    {
+      "name": "Roar hoodie",
+      "price": 58
+    },
+    {
+      "name": "Watch party pack",
+      "price": 24
+    }
+  ]
+}

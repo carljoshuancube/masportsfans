@@ -80,3 +80,9 @@
 .sv { display: grid; grid-template-columns: 48px 1fr auto; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
 .sv img { width: 48px; height: 48px; object-fit: cover; border-radius: 4px; }
 .sv span { font-weight: 600; font-size: 0.9rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.card.post .pic { height: 110px; display: grid; place-items: center; background: linear-gradient(135deg, #0d5a6c, #061418); }
+.card.post .pic span { font: 900 3.4rem var(--font-display); font-style: italic; color: var(--sun); }
+.card.post textarea { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--ink); color: #fff; font: 500 1rem var(--font-body); resize: none; }
+.card.post textarea:focus { outline: 3px solid var(--sun); outline-offset: 1px; }
+.card.post .link.on { color: var(--sun); }

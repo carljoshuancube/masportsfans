@@ -1,0 +1,8 @@
+{
+  "name": "masportsfans",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MA Sports Fans website with a Neon Postgres fan database",
+  "engines": { "node": ">=20" },
+  "dependencies": { "@neondatabase/serverless": "^1.0.0" }
+}

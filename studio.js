@@ -699,7 +699,8 @@
     var d = new Date(), rec = { id: "a" + d.getTime(), title: f.title.trim(), summary: autoSummary(), body: (f.article || "").split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean), img: shrink(ST.photo.a), date: d.getDate() + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getMonth()] };
     if (!rec.body.length) rec.body = [rec.summary];
     var all = [rec].concat(readSaved()).slice(0, 12), ok = writeSaved(all);
-    if (api.onSave) api.onSave(rec); renderSaved();
+    var pr = api.onSave && api.onSave(rec); renderSaved();
+    if (pr && pr.then) pr.then(function (stored) { if (stored) { writeSaved(readSaved().filter(function (r) { return r.id !== rec.id; })); renderSaved(); toast("Saved to the shared fan database."); } });
     toast(ok ? "Saved. It is now in the Home news carousel and the ticker." : "Added for this visit, but this browser would not keep it.");
   }
   function removeArticle(id) { writeSaved(readSaved().filter(function (r) { return r.id !== id; })); if (api.onRemove) api.onRemove(id); renderSaved(); }

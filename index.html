@@ -1,0 +1,970 @@
+<meta charset="utf-8">
+<title>MA Sports Fans</title>
+<meta name="claude:search" content="MA Sports Fans is a landscape sports fan website laid out like a slide deck. Fans browse news, watch party events with ticket booking, scores and highlight videos, a fan shop and a live commentary feed. A graphic studio makes Instagram score cards, goal alerts, team sheets, formations and memes with club crests and exports them as JPEG with the logo. News and score tickers open full-screen articles. Demo login shows wallet, tickets and loyalty points. Dark teal and yellow, italic condensed type.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;0,900;1,800;1,900&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="studio.css">
+<style>
+/* Layout concept: a landscape slide deck. Four full-bleed video slides (wipe transitions),
+   icon rail on the left, logo + menu on top, a dimmed-video carousel opened by each slide's CTA.
+   Slanted parallelogram buttons and italic condensed type echo the logo's tilted lettering. */
+:root {
+  --ink: #061418;
+  --ink-2: #0b2027;
+  --panel: #0e2830;
+  --line: rgba(255, 255, 255, 0.16);
+  --chalk: #ffffff;
+  --mute: #a9c3cb;
+  --teal: #14b5d6;
+  --teal-deep: #0097b2;
+  --sun: #ffc928;
+  --pitch: #19b36b;
+  --danger: #ff7a6b;
+  --font-display: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
+  --font-body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --pad-l: 84px;
+  --ease: cubic-bezier(0.77, 0, 0.18, 1);
+  --tk-top: 20px;
+  --tk-bot: 24px;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; overflow: hidden; background: var(--ink); color: var(--chalk);
+  font: 400 16px/1.45 var(--font-body);
+}
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
+input { font: inherit; }
+img { display: block; }
+:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+.ic { width: 1.3em; height: 1.3em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* Full-screen frame: the site fills 100% of the screen width and height */
+.frame { position: fixed; top: 0; left: 0; height: 100vh; height: 100dvh; width: 100vw; container-type: size; overflow: hidden; background: var(--ink); }
+@media (max-height: 520px) { .frame { width: 100vw; } }
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.6em;
+  font: italic 800 1.2rem/1 var(--font-display); text-transform: uppercase; letter-spacing: 0.05em;
+  padding: 0.85em 1.8em; background: var(--sun); color: var(--ink);
+  clip-path: polygon(7% 0, 100% 0, 93% 100%, 0 100%);
+  transition: background 0.2s, transform 0.2s, color 0.2s;
+}
+.btn:hover { background: #fff; transform: translateY(-2px); }
+.btn:focus-visible { background: #fff; outline: none; }
+.btn.teal { background: var(--teal); }
+.btn.ghost { background: rgba(255, 255, 255, 0.16); color: #fff; }
+.btn.ghost:hover { background: rgba(255, 255, 255, 0.3); }
+.btn.sm { font-size: 1rem; padding: 0.7em 1.4em; }
+.btn[disabled] { opacity: 0.45; pointer-events: none; }
+.link { font: 600 0.95rem var(--font-body); color: var(--teal); display: inline-flex; gap: 0.4em; align-items: center; }
+.link:hover { color: #fff; }
+
+/* ---------- preloader ---------- */
+.preloader { position: fixed; inset: 0; z-index: 300; background: #000; transition: clip-path 1s var(--ease); clip-path: inset(0 0 0 0); }
+.preloader.out { clip-path: inset(0 0 100% 0); pointer-events: none; }
+.preloader video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.preloader::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(3, 12, 15, 0.25), rgba(3, 12, 15, 0.82)); }
+.pre-inner { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: 1.6rem; text-align: center; padding: 16px; }
+.pre-logo { width: min(44vw, 54vh, 460px); filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 10px 30px rgba(0, 0, 0, 0.6)); animation: pop 1s var(--ease) both; }
+.pre-bar { width: min(420px, 70vw); height: 6px; background: rgba(255, 255, 255, 0.2); overflow: hidden; transform: skewX(-20deg); }
+.pre-bar i { display: block; height: 100%; width: 0; background: var(--sun); }
+.pre-note { font: 700 1rem var(--font-display); letter-spacing: 0.18em; text-transform: uppercase; color: var(--mute); min-height: 1.4em; }
+.pre-inner .btn { font-size: 1.5rem; animation: pulse 1.6s ease-in-out infinite; }
+.pre-inner .btn[hidden] { display: none; }
+@keyframes pop { from { opacity: 0; transform: scale(0.8) rotate(-4deg); } to { opacity: 1; transform: none; } }
+@keyframes pulse { 50% { transform: scale(1.06); } }
+
+/* ---------- top bar + rail ---------- */
+.topbar {
+  position: fixed; z-index: 60; top: calc(var(--tk-top) + env(safe-area-inset-top, 0px)); left: 0; right: 0; height: 92px;
+  padding: 0 28px 0 max(18px, env(safe-area-inset-left, 0px));
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px;
+  background: linear-gradient(rgba(3, 12, 15, 0.82), rgba(3, 12, 15, 0));
+  opacity: 0; transform: translateY(-20px); transition: opacity 0.7s 0.5s, transform 0.7s 0.5s;
+}
+.entered .topbar, .entered .rail, .entered .deck { opacity: 1; transform: none; }
+.brand { display: block; align-self: start; margin-top: 2px; transition: opacity 0.5s, transform 0.5s; }
+.brand.away { opacity: 0; transform: translateY(-16px) scale(0.85); pointer-events: none; }
+.brand img { height: 120px; width: auto; filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5)); transition: transform 0.3s; }
+.brand:hover img { transform: rotate(-3deg) scale(1.04); }
+.menu { display: flex; justify-content: center; gap: clamp(14px, 3cqw, 40px); }
+.menu button { font: 700 1.1rem var(--font-display); text-transform: uppercase; letter-spacing: 0.1em; padding: 8px 2px; color: rgba(255, 255, 255, 0.78); position: relative; }
+.menu button::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--sun); transform: scaleX(0) skewX(-30deg); transition: transform 0.3s; }
+.menu button:hover { color: #fff; }
+.menu button.on { color: #fff; }
+.menu button.on::after { transform: scaleX(1) skewX(-30deg); }
+.actions { display: flex; align-items: center; gap: 10px; }
+.pill { position: relative; display: inline-flex; align-items: center; gap: 0.55em; height: 46px; padding: 0 16px; border-radius: 999px; background: rgba(6, 20, 24, 0.6); border: 1px solid var(--line); backdrop-filter: blur(8px); font: 700 1.02rem var(--font-display); letter-spacing: 0.07em; text-transform: uppercase; transition: background 0.2s; }
+.pill:hover { background: rgba(255, 255, 255, 0.18); }
+.pill.cart { padding: 0 14px; }
+.badge { position: absolute; top: -5px; right: -5px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--sun); color: var(--ink); font: 800 0.8rem/20px var(--font-body); text-align: center; }
+.badge[hidden] { display: none; }
+.avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--sun); color: var(--ink); display: grid; place-items: center; font: 800 1.05rem var(--font-display); margin-left: -8px; }
+.pill small { font: 600 0.78rem var(--font-body); color: var(--sun); letter-spacing: 0; text-transform: none; }
+
+.rail {
+  position: fixed; z-index: 60; left: max(14px, env(safe-area-inset-left, 0px)); top: 50%; translate: 0 -50%;
+  display: flex; flex-direction: column; gap: 5px; padding: 5px; border-radius: 12px;
+  background: rgba(6, 20, 24, 0.55); border: 1px solid var(--line); backdrop-filter: blur(10px);
+  opacity: 0; transform: translateX(-30px); transition: opacity 0.7s 0.6s, transform 0.7s 0.6s;
+}
+.rail button { position: relative; width: 28px; height: 28px; border-radius: 8px; font-size: 0.78rem; display: grid; place-items: center; color: #fff; transition: background 0.2s, color 0.2s; }
+.rail button:hover { background: rgba(255, 255, 255, 0.16); }
+.rail button.on { background: var(--sun); color: var(--ink); }
+.rail button span { position: absolute; left: calc(100% + 10px); top: 50%; translate: 0 -50%; white-space: nowrap; background: #fff; color: var(--ink); font: 800 0.85rem var(--font-display); letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 12px; border-radius: 4px; opacity: 0; pointer-events: none; transform: translateX(-6px); transition: 0.2s; }
+.rail button:hover span, .rail button:focus-visible span { opacity: 1; transform: none; }
+.rail hr { width: 60%; border: 0; border-top: 1px solid var(--line); margin: 1px auto; }
+
+.deck { position: fixed; z-index: 60; right: 28px; bottom: calc(var(--tk-bot) + env(safe-area-inset-bottom, 0px) + 22px); display: flex; align-items: center; gap: 12px; opacity: 0; transform: translateY(20px); transition: opacity 0.7s 0.8s, transform 0.7s 0.8s; }
+.deck .count { font: 800 1.3rem var(--font-display); letter-spacing: 0.1em; min-width: 3.6em; text-align: right; }
+.deck .count b { color: var(--sun); }
+.sq { width: 48px; height: 48px; display: grid; place-items: center; background: rgba(6, 20, 24, 0.6); border: 1px solid var(--line); backdrop-filter: blur(8px); transition: background 0.2s, color 0.2s; }
+.sq:hover { background: var(--sun); color: var(--ink); }
+
+/* ---------- slides ---------- */
+.stage { position: fixed; left: 0; right: 0; top: calc(var(--tk-top) + env(safe-area-inset-top, 0px)); bottom: calc(var(--tk-bot) + env(safe-area-inset-bottom, 0px)); overflow: hidden; }
+.slide { position: absolute; inset: 0; overflow: hidden; visibility: hidden; z-index: 1; background: var(--ink); }
+.slide.is-active { visibility: visible; z-index: 3; }
+.slide.is-leaving { visibility: visible; z-index: 2; }
+.slide.enter-fwd { animation: wipeFwd 1s var(--ease) both; }
+.slide.enter-back { animation: wipeBack 1s var(--ease) both; }
+.slide.leave-fwd { animation: pushFwd 1s var(--ease) both; }
+.slide.leave-back { animation: pushBack 1s var(--ease) both; }
+@keyframes wipeFwd { from { clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%); } to { clip-path: polygon(-20% 0, 100% 0, 100% 100%, 0 100%); } }
+@keyframes wipeBack { from { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); } to { clip-path: polygon(0 0, 100% 0, 120% 100%, 0 100%); } }
+@keyframes pushFwd { to { transform: translateX(-14%) scale(0.92); opacity: 0.3; } }
+@keyframes pushBack { to { transform: translateX(14%) scale(0.92); opacity: 0.3; } }
+.slide > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: filter 0.7s, transform 1.2s; }
+.slide.open > video { filter: brightness(0.5) blur(3px) saturate(0.8); transform: scale(1.04); }
+.slide .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(3, 12, 15, 0.86) 0%, rgba(3, 12, 15, 0.5) 45%, rgba(3, 12, 15, 0.12) 100%), linear-gradient(0deg, rgba(3, 12, 15, 0.7), transparent 40%); }
+.slide .dim { position: absolute; inset: 0; background: rgba(3, 12, 15, 0.72); opacity: 0; transition: opacity 0.6s; pointer-events: none; }
+.slide.open .dim { opacity: 1; }
+
+.hero { position: absolute; inset: 0; padding: 96px 40px 90px var(--pad-l); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 1.1rem; transition: opacity 0.5s, transform 0.5s; }
+.slide.open .hero, .slide.open .extras { opacity: 0 !important; transform: translateY(-24px); pointer-events: none; }
+.kicker { display: inline-flex; align-items: center; gap: 0.8em; font: 700 1.15rem var(--font-display); letter-spacing: 0.26em; text-transform: uppercase; color: var(--teal); }
+.kicker::before { content: ""; width: 44px; height: 4px; background: var(--sun); transform: skewX(-30deg); }
+.hero h1 { margin: 0; font: italic 900 clamp(3rem, min(9.6cqw, 18cqh), 10rem)/0.86 var(--font-display); text-transform: uppercase; letter-spacing: -0.01em; text-shadow: 0 6px 30px rgba(0, 0, 0, 0.5); text-wrap: balance; }
+.hero h1 em { font-style: italic; color: var(--sun); }
+.hero p.sub { margin: 0; max-width: 34em; font-size: clamp(1.05rem, 1.5cqw, 1.4rem); color: #e6f2f5; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6); }
+.hero .btn { margin-top: 0.6rem; font-size: 1.35rem; }
+.reveal { opacity: 0; }
+.is-active .reveal { animation: rise 0.9s calc(var(--d, 0) * 0.12s + 0.5s) cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.is-active.noanim .reveal { animation-delay: calc(var(--d, 0) * 0.12s + 0.15s); }
+@keyframes rise { from { opacity: 0; transform: translateY(46px) skewX(-6deg); } to { opacity: 1; transform: none; } }
+
+.extras { position: absolute; left: var(--pad-l); right: 230px; bottom: max(28px, 5vh); display: flex; flex-wrap: wrap; gap: 10px; transition: opacity 0.5s, transform 0.5s; }
+.chip { display: inline-flex; align-items: center; gap: 0.7em; padding: 9px 16px; background: rgba(6, 20, 24, 0.62); border: 1px solid var(--line); backdrop-filter: blur(8px); font: 700 1.05rem var(--font-display); letter-spacing: 0.08em; text-transform: uppercase; }
+.chip .dot { width: 10px; height: 10px; border-radius: 50%; background: #ff4d4d; animation: blink 1.2s infinite; }
+.chip b { color: var(--sun); }
+.chip .lg { color: var(--mute); font-size: 0.85rem; }
+.chip .sc { font-size: 1.3rem; color: #fff; letter-spacing: 0.04em; }
+.chip.score { gap: 1em; }
+@keyframes blink { 50% { opacity: 0.25; } }
+
+/* ---------- carousel ---------- */
+.carousel { position: absolute; left: 0; right: 0; top: 50%; translate: 0 -48%; padding-top: 40px; opacity: 0; visibility: hidden; transform: translateY(60px); transition: opacity 0.5s, transform 0.6s var(--ease), visibility 0s 0.6s; z-index: 5; }
+.slide.open .carousel { opacity: 1; visibility: visible; transform: none; transition-delay: 0.15s, 0.15s, 0s; }
+.car-head { display: flex; align-items: flex-end; gap: 18px; padding: 0 40px 0 var(--pad-l); margin-bottom: 18px; }
+.car-head h2 { margin: 0; font: italic 900 clamp(2rem, 4.4cqw, 3.6rem)/0.9 var(--font-display); text-transform: uppercase; }
+.car-head h2 em { color: var(--sun); }
+.car-head .grow { flex: 1; }
+.car-ctl { display: flex; gap: 8px; align-items: center; }
+.car-bar { height: 4px; width: 120px; background: rgba(255, 255, 255, 0.2); transform: skewX(-30deg); margin-right: 10px; overflow: hidden; }
+.car-bar i { display: block; height: 100%; width: 25%; background: var(--sun); transition: transform 0.15s; transform-origin: left; }
+.track { --cw: clamp(236px, min(25cqw, 46cqh), 372px); display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px 40px 22px var(--pad-l); scroll-padding-left: var(--pad-l); scrollbar-width: none; overscroll-behavior-x: contain; }
+.track::-webkit-scrollbar { display: none; }
+.card { flex: 0 0 var(--cw); scroll-snap-align: start; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s; }
+.slide.open .card { animation: cardIn 0.7s calc(var(--n) * 70ms + 0.3s) cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes cardIn { from { opacity: 0; transform: translateY(50px) rotate(2deg); } to { opacity: 1; transform: none; } }
+.card:hover { transform: translateY(-6px); border-color: var(--sun); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); }
+.thumb { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--ink-2); }
+.thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s; }
+.card:hover .thumb img { transform: scale(1.06); }
+.tag { position: absolute; left: 10px; top: 10px; background: var(--teal); color: var(--ink); font: 800 0.82rem var(--font-display); letter-spacing: 0.12em; text-transform: uppercase; padding: 4px 10px; clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%); }
+.tag.sun { background: var(--sun); }
+.datebadge { position: absolute; right: 10px; top: 10px; background: #fff; color: var(--ink); text-align: center; padding: 4px 10px 3px; font: 800 1.5rem/0.95 var(--font-display); border-radius: 4px; }
+.datebadge small { display: block; font-size: 0.82rem; letter-spacing: 0.14em; color: var(--teal-deep); }
+.playbtn { position: absolute; inset: 0; display: grid; place-items: center; background: linear-gradient(0deg, rgba(0, 0, 0, 0.5), transparent 60%); }
+.playbtn i { width: 58px; height: 58px; border-radius: 50%; background: var(--sun); color: var(--ink); display: grid; place-items: center; transition: transform 0.3s; }
+.card:hover .playbtn i { transform: scale(1.15); }
+.dur { position: absolute; right: 10px; bottom: 10px; background: rgba(0, 0, 0, 0.75); font: 700 0.9rem var(--font-body); padding: 2px 8px; border-radius: 3px; }
+.cbody { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.cbody h3 { margin: 0; font: italic 800 clamp(1.25rem, 1.7cqw, 1.6rem)/1.02 var(--font-display); text-transform: uppercase; text-wrap: balance; }
+.cbody .meta { margin: 0; color: var(--mute); font-size: 0.9rem; }
+.cbody .ex { margin: 0; font-size: 0.93rem; color: #d8e8ec; }
+.cbody .row { margin-top: auto; padding-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.price { font: 800 1.6rem var(--font-display); color: var(--sun); letter-spacing: 0.02em; }
+.price small { font-size: 0.85rem; color: var(--mute); letter-spacing: 0.1em; text-transform: uppercase; margin-right: 4px; }
+
+/* ---------- overlay / sheets ---------- */
+.overlay { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 16px; background: rgba(2, 10, 12, 0.76); backdrop-filter: blur(10px); opacity: 0; visibility: hidden; transition: opacity 0.35s, visibility 0s 0.35s; }
+.overlay.show { opacity: 1; visibility: visible; transition-delay: 0s; }
+.sheet { position: relative; width: min(960px, 100%); max-height: calc(100% - 8px); overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; transform: translateY(40px) scale(0.96); transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.2, 1.1); box-shadow: 0 40px 90px rgba(0, 0, 0, 0.6); }
+.overlay.show .sheet { transform: none; }
+.sheet.narrow { width: min(440px, 100%); }
+.sheet.mid { width: min(720px, 100%); }
+.sheet.wide { width: min(1120px, 100%); }
+.x { position: absolute; right: 12px; top: 12px; z-index: 5; width: 42px; height: 42px; border-radius: 50%; background: rgba(0, 0, 0, 0.45); display: grid; place-items: center; transition: background 0.2s; }
+.x:hover { background: var(--sun); color: var(--ink); }
+.pad { padding: 28px; }
+.sheet h2 { margin: 0 0 6px; font: italic 900 2.4rem/0.95 var(--font-display); text-transform: uppercase; }
+.sheet h2 em { color: var(--sun); }
+.muted { color: var(--mute); }
+.login { text-align: center; padding: 30px 28px 28px; }
+.login img { height: 120px; margin: 0 auto 8px; filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff); }
+.login form { display: grid; gap: 14px; margin-top: 18px; text-align: left; }
+.field label { display: block; font: 700 0.9rem var(--font-display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--mute); margin-bottom: 6px; }
+.field input { width: 100%; height: 50px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--ink); color: #fff; font-size: 1.05rem; }
+.field input:focus { outline: 3px solid var(--sun); outline-offset: 1px; }
+.err { min-height: 1.3em; color: var(--danger); font-weight: 600; font-size: 0.95rem; margin: 0; }
+.hint { margin: 16px 0 0; padding: 10px 14px; border: 1px dashed var(--line); border-radius: 8px; font-size: 0.92rem; color: var(--mute); }
+.hint b { color: var(--sun); }
+.login .btn { width: 100%; }
+
+.story img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.story .pad p { font-size: 1.08rem; max-width: 60ch; }
+.vid video { width: 100%; display: block; background: #000; aspect-ratio: 16 / 9; }
+.book .lines { display: grid; gap: 10px; margin: 18px 0; }
+.opt { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 8px; width: 100%; text-align: left; transition: 0.2s; }
+.opt:hover { border-color: #fff; }
+.opt.on { border-color: var(--sun); background: rgba(255, 201, 40, 0.12); }
+.opt b { font: 800 1.2rem var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; }
+.stepper { display: inline-flex; align-items: center; gap: 4px; }
+.stepper button { width: 40px; height: 40px; border-radius: 8px; background: rgba(255, 255, 255, 0.12); font: 800 1.4rem var(--font-display); }
+.stepper button:hover { background: var(--sun); color: var(--ink); }
+.stepper output { min-width: 40px; text-align: center; font: 800 1.5rem var(--font-display); }
+.totals { display: grid; gap: 6px; padding: 14px 0; border-top: 1px solid var(--line); margin-bottom: 14px; }
+.totals div { display: flex; justify-content: space-between; }
+.totals .big { font: 800 1.7rem var(--font-display); color: var(--sun); }
+.cartline { display: grid; grid-template-columns: 76px 1fr auto; gap: 14px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.cartline img { width: 76px; aspect-ratio: 16/10; object-fit: cover; border-radius: 6px; }
+.cartline h4 { margin: 0; font: italic 800 1.15rem/1 var(--font-display); text-transform: uppercase; }
+
+/* dashboard */
+.dash-head { display: flex; align-items: center; gap: 18px; padding: 26px 28px 8px; flex-wrap: wrap; padding-right: 70px; }
+.dash-head h2 { margin: 0; }
+.tier { display: inline-flex; align-items: center; gap: 0.5em; background: var(--sun); color: var(--ink); font: 800 1rem var(--font-display); letter-spacing: 0.12em; text-transform: uppercase; padding: 6px 14px; clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%); }
+.dash-head .grow { flex: 1; }
+.dgrid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; padding: 16px 28px 28px; }
+.panel { background: var(--ink-2); border: 1px solid var(--line); border-radius: 10px; padding: 18px; min-width: 0; }
+.panel h3 { margin: 0 0 12px; font: 800 1rem var(--font-display); letter-spacing: 0.16em; text-transform: uppercase; color: var(--mute); display: flex; justify-content: space-between; align-items: center; }
+.c4 { grid-column: span 4; } .c5 { grid-column: span 5; } .c7 { grid-column: span 7; } .c8 { grid-column: span 8; } .c12 { grid-column: span 12; }
+.bal { font: italic 900 3.6rem/1 var(--font-display); color: #fff; font-variant-numeric: tabular-nums; }
+.bal small { font-size: 1.6rem; color: var(--sun); }
+.row-btns { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.ringwrap { display: flex; align-items: center; gap: 18px; }
+.ring { width: 124px; height: 124px; flex: none; }
+.ring text { fill: #fff; font: 900 26px var(--font-display); font-style: italic; }
+.ring .sm { font: 700 11px var(--font-body); fill: var(--mute); font-style: normal; letter-spacing: 0.1em; }
+.stat3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.stat3 div { text-align: left; }
+.stat3 b { display: block; font: italic 900 2.3rem/1 var(--font-display); color: var(--sun); font-variant-numeric: tabular-nums; }
+.stat3 span { font-size: 0.85rem; color: var(--mute); }
+.tickets { display: grid; gap: 12px; }
+.stub { display: grid; grid-template-columns: 1fr 84px; background: #f3f7f8; color: var(--ink); border-radius: 8px; overflow: hidden; position: relative; }
+.stub::before, .stub::after { content: ""; position: absolute; right: 74px; width: 20px; height: 20px; border-radius: 50%; background: var(--ink-2); }
+.stub::before { top: -10px; } .stub::after { bottom: -10px; }
+.stub .a { padding: 12px 16px; border-right: 2px dashed #b7c9cf; min-width: 0; }
+.stub h4 { margin: 0; font: italic 900 1.3rem/1 var(--font-display); text-transform: uppercase; }
+.stub p { margin: 3px 0 0; font-size: 0.86rem; color: #3a5a63; }
+.stub .code { font: 700 0.8rem ui-monospace, Menlo, monospace; letter-spacing: 0.06em; color: var(--teal-deep); margin-top: 6px; }
+.stub .b { display: grid; place-content: center; text-align: center; gap: 6px; padding: 8px; }
+.stub .b strong { font: 900 1.9rem/1 var(--font-display); }
+.stub .b span { font: 700 0.7rem var(--font-body); letter-spacing: 0.1em; text-transform: uppercase; color: #3a5a63; }
+.bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; align-items: end; height: 150px; }
+.bars div { display: grid; gap: 4px; justify-items: center; align-content: end; height: 100%; font-size: 0.8rem; color: var(--mute); }
+.bars i { display: block; width: 100%; background: var(--teal); border-radius: 3px 3px 0 0; min-height: 4px; }
+.bars div.today i { background: var(--sun); }
+.bars b { color: #fff; font: 800 0.95rem var(--font-body); }
+.feed { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.feed li { display: grid; grid-template-columns: 38px 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.feed li:last-child { border: 0; }
+.feed .fi { width: 38px; height: 38px; border-radius: 10px; background: rgba(20, 181, 214, 0.18); color: var(--teal); display: grid; place-items: center; }
+.feed .fi.sun { background: rgba(255, 201, 40, 0.16); color: var(--sun); }
+.feed p { margin: 0; font-weight: 600; }
+.feed small { color: var(--mute); }
+.feed .amt { font: 800 1.1rem var(--font-display); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+.pos { color: var(--pitch); } .neg { color: var(--danger); }
+
+.toast { position: fixed; z-index: 400; left: 50%; bottom: calc(var(--tk-bot) + env(safe-area-inset-bottom, 0px) + 20px); translate: -50% 0; background: #fff; color: var(--ink); font: 700 1rem var(--font-body); padding: 12px 22px; border-radius: 6px; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5); opacity: 0; transform: translateY(20px); transition: 0.35s; pointer-events: none; max-width: calc(100% - 32px); }
+.toast.show { opacity: 1; transform: none; }
+.rotate { display: none; }
+
+
+/* ---------- tickers ---------- */
+.tk { position: fixed; left: 0; right: 0; z-index: 65; display: flex; align-items: stretch; overflow: hidden; opacity: 0; transition: opacity 0.7s 0.4s; }
+.entered .tk { opacity: 1; }
+.tk-news { top: env(safe-area-inset-top, 0px); height: var(--tk-top); background: var(--teal-deep); color: var(--ink); }
+.tk-score { bottom: env(safe-area-inset-bottom, 0px); height: var(--tk-bot); background: #030c0f; color: #fff; border-top: 1px solid var(--line); }
+.tk-label { flex: none; display: flex; align-items: center; gap: 0.5em; padding: 0 16px 0 max(10px, env(safe-area-inset-left, 0px)); font: italic 800 0.6rem var(--font-display); letter-spacing: 0.14em; text-transform: uppercase; clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%); position: relative; z-index: 2; margin-right: -6px; }
+.tk-news .tk-label { background: var(--ink); color: var(--sun); }
+.tk-score .tk-label { background: #e5262b; color: #fff; }
+.tk-view { flex: 1; min-width: 0; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent); }
+.tk-track { display: flex; width: max-content; height: 100%; animation: tkmove var(--dur, 60s) linear infinite; }
+.tk:hover .tk-track, .tk:focus-within .tk-track { animation-play-state: paused; }
+@keyframes tkmove { to { transform: translateX(-50%); } }
+.tk-item { display: inline-flex; align-items: center; gap: 0.6em; height: 100%; padding: 0 12px; font: 700 0.6rem var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; color: inherit; transition: background 0.2s; }
+.tk-item:focus-visible { outline-offset: -4px; }
+.tk-news .tk-item:hover { background: rgba(0, 0, 0, 0.2); }
+.tk-score .tk-item { border-right: 1px solid var(--line); }
+.tk-score .tk-item:hover { background: rgba(255, 255, 255, 0.1); }
+.tk-item .sep { width: 5px; height: 5px; background: var(--sun); transform: skewX(-20deg); flex: none; }
+.tk-news .tk-item .sep { background: var(--ink); }
+.tk-item .lg { color: var(--mute); font-size: 0.5rem; }
+.tk-item .sc { font-size: 0.75rem; color: var(--sun); letter-spacing: 0.04em; }
+.tk-item .st { color: var(--mute); font-size: 0.5rem; }
+.dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #ff4d4d; animation: blink 1.2s infinite; flex: none; }
+.live-pill, .live-badge { display: inline-flex; align-items: center; gap: 0.5em; background: #e5262b; color: #fff; font: 800 0.9rem var(--font-display); letter-spacing: 0.14em; text-transform: uppercase; padding: 3px 10px; clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%); }
+.live-pill .dot, .live-badge .dot, .tk-score .tk-label .dot { background: #fff; }
+
+.tk-item .srcb { background: var(--ink); color: var(--sun); padding: 1px 5px; font-size: 0.5rem; letter-spacing: 0.1em; }
+a.btn { text-decoration: none; }
+.tk-item .live-pill { font-size: 0.5rem; padding: 1px 6px; gap: 0.4em; }
+
+/* ---------- full-screen article ---------- */
+.article { position: fixed; inset: 0; z-index: 250; background: var(--ink); display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); clip-path: inset(0 0 100% 0); visibility: hidden; transition: clip-path 0.7s var(--ease), visibility 0s 0.7s; }
+.article.show { clip-path: inset(0 0 0 0); visibility: visible; transition-delay: 0s; }
+.art-media { position: relative; background: #000; min-height: 0; min-width: 0; }
+.art-media img { width: 100%; height: 100%; object-fit: cover; }
+.art-media video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+.art-media .live-badge { position: absolute; left: 20px; top: calc(20px + env(safe-area-inset-top, 0px)); font-size: 1.25rem; padding: 6px 16px; pointer-events: none; }
+.art-text { min-width: 0; overflow: auto; background: var(--panel); padding: calc(84px + env(safe-area-inset-top, 0px)) 56px 56px 48px; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.art-text h2 { margin: 0; font: italic 900 clamp(2.3rem, 4.2vw, 4.4rem)/0.92 var(--font-display); text-transform: uppercase; text-wrap: balance; }
+.art-text p { margin: 0; font-size: 1.12rem; max-width: 56ch; color: #dcebef; }
+.art-text .meta { color: var(--mute); font-size: 0.95rem; }
+.art-tags { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.art-tags .tag { position: static; }
+.stats { width: 100%; max-width: 56ch; border-top: 1px solid var(--line); }
+.stats div { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); font: 700 1.1rem var(--font-display); letter-spacing: 0.08em; text-transform: uppercase; }
+.stats span:first-child { color: var(--mute); }
+.art-x { position: absolute; z-index: 5; top: calc(16px + env(safe-area-inset-top, 0px)); right: max(18px, env(safe-area-inset-right, 0px)); display: inline-flex; align-items: center; gap: 0.5em; height: 48px; padding: 0 20px 0 14px; border-radius: 999px; background: #fff; color: var(--ink); font: 800 1.05rem var(--font-display); letter-spacing: 0.12em; text-transform: uppercase; transition: background 0.2s; }
+.art-x:hover { background: var(--sun); }
+@media (max-width: 900px) and (orientation: portrait), (max-width: 640px) {
+  .article { grid-template-columns: 1fr; grid-template-rows: minmax(160px, 38%) 1fr; }
+  .art-text { padding: 20px 20px 32px; }
+}
+@media (max-height: 520px) and (min-width: 641px) {
+  .art-text { padding: calc(64px + env(safe-area-inset-top, 0px)) 28px 28px 28px; gap: 10px; }
+  .art-text h2 { font-size: clamp(1.8rem, 7vh, 3rem); }
+  .art-text p { font-size: 1rem; }
+  .art-x { height: 40px; }
+}
+
+/* ---------- small screens ---------- */
+@media (max-width: 900px) {
+  .menu { display: none; }
+  .topbar { grid-template-columns: 1fr auto; padding-right: 14px; height: 78px; }
+  .brand img { height: 93px; }
+  .deck, .car-bar { display: none; }
+  .track { padding-right: 16px; --cw: clamp(230px, 70cqw, 320px); }
+  .dgrid { padding: 12px 16px 20px; }
+  .c4, .c5, .c7, .c8 { grid-column: span 12; }
+  .dash-head { padding: 22px 16px 6px; }
+  .pill .lbl { display: none; }
+  .chip { font-size: 0.9rem; padding: 6px 10px; }
+  .car-head { padding-right: 16px; }
+  .extras { right: 16px; }
+}
+@media (max-width: 900px) and (orientation: portrait) {
+  :root { --pad-l: 24px; }
+  .rail { left: 0; right: 0; top: auto; bottom: calc(var(--tk-bot) + env(safe-area-inset-bottom, 0px)); translate: 0 0; flex-direction: row; justify-content: center; border-radius: 0; border-width: 1px 0 0; padding: 8px; transform: translateY(40px); }
+  .rail hr, .rail button span { display: none; }
+  .rail button { width: 40px; height: 40px; font-size: 1rem; }
+  .hero { padding: 88px 20px 120px var(--pad-l); }
+  .extras { bottom: 84px; }
+  .carousel { translate: 0 -52%; }
+  .rotate { display: flex; position: fixed; z-index: 70; left: 12px; right: 12px; bottom: calc(var(--tk-bot) + 80px); gap: 10px; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.95); color: var(--ink); font: 700 0.9rem var(--font-body); padding: 8px 12px; border-radius: 6px; }
+  .rotate[hidden] { display: none; }
+}
+@media (max-width: 900px) and (orientation: landscape) {
+  :root { --pad-l: 60px; }
+  .rail { gap: 3px; padding: 4px; border-radius: 10px; }
+  .rail button { width: 28px; height: 28px; }
+  .rail button span { display: none; }
+  .rail hr { margin: 0 auto; }
+}
+@media (max-height: 520px) {
+  .topbar { height: 64px; }
+  .brand img { height: 72px; }
+  .hero { padding-top: 64px; padding-bottom: 24px; gap: 0.45rem; }
+  .hero h1 { font-size: clamp(2.2rem, 16cqh, 4.5rem); }
+  .hero p.sub, .extras { display: none; }
+  .kicker { font-size: 0.9rem; }
+  .hero .btn { font-size: 1.1rem; margin-top: 0.2rem; }
+  .carousel { top: 64px; translate: 0 0; padding-top: 6px; }
+  .car-head { margin-bottom: 8px; }
+  .car-head h2 { font-size: 1.8rem; }
+  .track { --cw: clamp(180px, 34cqh, 300px); padding-bottom: 10px; gap: 12px; }
+  .cbody { padding: 8px 10px 10px; gap: 3px; }
+  .cbody h3 { font-size: 1.05rem; }
+  .cbody .ex { display: none; }
+  .sq { width: 38px; height: 38px; }
+  .pill { height: 38px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tk-track { animation: none !important; }
+  .tk-view { overflow-x: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; }
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 7h18v3.5a1.5 1.5 0 0 0 0 3V17H3v-3.5a1.5 1.5 0 0 0 0-3z"/><path d="M14 7v10" stroke-dasharray="2 2.5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z" fill="currentColor"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h11l2-8H6.5"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17.5" cy="19.5" r="1.4"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7l2.5-3H17v3"/><path d="M16 13.5h2"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.8 6 6.2.8-4.5 4.2 1.3 6.5L12 17.3 6.2 20.5l1.3-6.5L3 9.8 9.2 9z"/></symbol>
+</svg>
+
+<!-- Preloader -->
+<div class="preloader" id="preloader">
+  <video src="media/v3.mp4" autoplay muted loop playsinline preload="auto"></video>
+  <div class="pre-inner">
+    <img class="pre-logo" src="img/logo.png" alt="MA Sports Fans!">
+    <div class="pre-bar" aria-hidden="true"><i id="preBar"></i></div>
+    <div class="pre-note" id="preNote" aria-live="polite">Warming up the stadium 0%</div>
+    <button class="btn" id="enterBtn" data-act="enter" hidden>Enter site <svg class="ic"><use href="#i-arrow"/></svg></button>
+  </div>
+</div>
+
+<div class="frame" id="frame">
+<header class="topbar">
+  <a class="brand" href="#home" data-act="go" data-i="0" aria-label="MA Sports Fans home"><img src="img/logo.png" alt="MA Sports Fans!"></a>
+  <nav class="menu" id="menu" aria-label="Sections"></nav>
+  <div class="actions">
+    <button class="pill cart" data-act="cart" aria-label="Open cart"><svg class="ic"><use href="#i-cart"/></svg><span class="badge" id="cartBadge" hidden>0</span></button>
+    <button class="pill" id="accountBtn" data-act="account"><svg class="ic"><use href="#i-user"/></svg><span class="lbl">Log in</span></button>
+  </div>
+</header>
+
+<nav class="rail" id="rail" aria-label="Section icons"></nav>
+
+<main class="stage" id="stage"></main>
+
+<div class="deck" id="deck">
+  <button class="sq" data-act="prev" aria-label="Previous section"><svg class="ic"><use href="#i-left"/></svg></button>
+  <div class="count" id="count"><b>1</b> / 4</div>
+  <button class="sq" data-act="next" aria-label="Next section"><svg class="ic"><use href="#i-right"/></svg></button>
+</div>
+
+<div class="tk tk-news" id="tkNews" aria-label="News ticker"><div class="tk-label">News</div><div class="tk-view"><div class="tk-track" id="newsTrack"></div></div></div>
+<div class="tk tk-score" id="tkScore" aria-label="Results ticker"><div class="tk-label"><i class="dot"></i> Live <b id="liveCount">0</b></div><div class="tk-view"><div class="tk-track" id="scoreTrack"></div></div></div>
+
+<div class="overlay" id="overlay"></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="rotate" id="rotate" hidden><span>Best in landscape. Turn your phone sideways.</span><button class="link" data-act="hide-rotate">Got it</button></div>
+</div>
+<div class="article" id="article" role="dialog" aria-modal="true" aria-label="Article"></div>
+
+
+<script src="studio.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var ic = function (n) { return '<svg class="ic" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; };
+  var money = function (n) { return "$" + n.toFixed(2); };
+
+  /* ---------- content (sample data) ---------- */
+  var NEWS = [
+    { img: "fans", tag: "Community", title: "Fan clubs unite for the Community Empowerment drive", date: "28 Nov", ex: "Supporters in yellow and green hit the streets to sign up new members.", body: ["Fan clubs from five neighbourhoods joined forces this weekend to launch the Community Empowerment drive, a season-long push to get every supporter a seat at a watch party.", "Members can now register at any fan zone, collect loyalty points for volunteering and swap them for match tickets."] },
+    { img: "boxpark", tag: "Watch parties", title: "Fan Zone crowd breaks the watch party record", date: "27 Nov", ex: "Thousands packed the big-screen terraces for the Warriors showdown.", body: ["The Fan Zone terraces were full an hour before kick-off as supporters filled the big-screen deck, the balconies and every step in between.", "Organisers say the next watch party will open a second screen so more fans can get close to the action."] },
+    { img: "roar", tag: "Fan voices", title: "Roar of the week: your best goal reactions", date: "26 Nov", ex: "We collected the loudest, wildest and most emotional goal celebrations.", body: ["This week's roar goes to the fan who lost their voice before half-time and kept cheering anyway.", "Send your own reaction clip from any watch party and earn 50 loyalty points when it's featured."] },
+    { img: "netball", tag: "Netball", title: "Netball squad's pre-match dance goes viral", date: "24 Nov", ex: "The team's rainbow-striped warm-up has fans copying the moves.", body: ["A synchronised warm-up routine before the tip-off has become the most shared clip of the week.", "Fans are invited to learn the moves at the Netball Finals watch party in January."] },
+    { img: "rugby", tag: "Rugby", title: "Sables fire up the terraces with a gritty home win", date: "22 Nov", ex: "Green and white hoops, a huddle at the line and a roaring home crowd.", body: ["The Sables dug deep in a bruising second half and the terraces answered every carry with a wall of noise.", "A Fan Night is planned for the next home fixture, with a pre-match braai for ticket holders."] },
+    { img: "cricket", tag: "Cricket", title: "Cricket fans pack the stands for the T20 opener", date: "20 Nov", ex: "Red and gold shirts everywhere as the Chevrons take the field.", body: ["From the first ball to the last over the stands stayed full, with fans bringing drums, vuvuzelas and homemade flags.", "A watch party for the next T20 is on sale now."] },
+    { img: "football", tag: "Football", title: "Young Warriors celebrate a late winner", date: "18 Nov", ex: "Gold shirts pile into the corner after a stoppage-time strike.", body: ["The squad swarmed the corner flag after a goal in the dying minutes sealed a famous result.", "Replays and the best fan reactions are in the video section."] }
+  ];
+  var EVENTS = [
+    { img: "boxpark", d: "12", m: "Dec", title: "Warriors v Chipolopolo watch party", when: "Sat 12 Dec · 17:00", venue: "Fan Zone Central", price: 12, tag: "Football" },
+    { img: "rugby", d: "18", m: "Dec", title: "Sables Fan Night", when: "Fri 18 Dec · 19:30", venue: "Rugby Club Terrace", price: 10, tag: "Rugby" },
+    { img: "cricket", d: "20", m: "Dec", title: "Chevrons T20 fan day", when: "Sun 20 Dec · 10:00", venue: "Cricket Lawn Screens", price: 8, tag: "Cricket" },
+    { img: "netball", d: "09", m: "Jan", title: "Netball Finals dance-off party", when: "Sat 9 Jan · 15:00", venue: "Arena Lounge", price: 15, tag: "Netball" },
+    { img: "fans", d: "16", m: "Jan", title: "Community fan day", when: "Sat 16 Jan · 11:00", venue: "Community Square", price: 0, tag: "Community" },
+    { img: "roar", d: "30", m: "Jan", title: "Final Whistle roar night", when: "Sat 30 Jan · 20:00", venue: "Fan Zone Central", price: 20, tag: "Football" }
+  ];
+  var VIDEOS = [
+    { img: "football", clip: 0, dur: "0:10", tag: "Football", title: "Late winner! Young Warriors 2–1", meta: "Full-time highlights" },
+    { img: "rugby", clip: 1, dur: "0:10", tag: "Rugby", title: "Sables 24–17 at the break", meta: "Half-time report" },
+    { img: "cricket", clip: 2, dur: "0:10", tag: "Cricket", title: "Chevrons chase down 168", meta: "Match recap" },
+    { img: "netball", clip: 0, dur: "0:10", tag: "Netball", title: "Queens 41–38 in a thriller", meta: "Final quarter" },
+    { img: "roar", clip: 1, dur: "0:10", tag: "Fan voices", title: "Watch party reactions", meta: "Loudest goal calls" },
+    { img: "boxpark", clip: 2, dur: "0:10", tag: "Fan zone", title: "Fan Zone atmosphere", meta: "Behind the big screen" },
+    { img: "fans", clip: 0, dur: "0:10", tag: "Community", title: "Community cup highlights", meta: "Local derby day" }
+  ];
+  var CLIPS = ["media/v1.mp4", "media/v2.mp4", "media/v3.mp4"];
+  var SHOP = [
+    { img: "football", name: "Matchday jersey", price: 45, tag: "Football" },
+    { img: "fans", name: "Supporter tee", price: 22, tag: "Community" },
+    { img: "rugby", name: "Hoops rugby shirt", price: 52, tag: "Rugby" },
+    { img: "cricket", name: "Chevrons training cap", price: 20, tag: "Cricket" },
+    { img: "netball", name: "Netball warm-up bib", price: 28, tag: "Netball" },
+    { img: "roar", name: "Roar hoodie", price: 58, tag: "New" },
+    { img: "boxpark", name: "Watch party pack", price: 24, tag: "Bundle" }
+  ];
+  NEWS[1].clip = 0;
+  function addArticle(r) {
+    NEWS.unshift({ id: r.id, src: r.img, img: "football", tag: "Fan article", title: esc(r.title), date: r.date, ex: esc(r.summary), body: r.body.map(esc) });
+  }
+  NEWS.push({ img: "roar", clip: 2, tag: "Broadcast", title: "Live coverage now beaming into every fan zone", date: "29 Nov", ex: "Satellite-fed big screens bring every kick-off to your watch party.", body: ["From this weekend, every MA Sports Fans watch party gets the same live feed, so fans in different cities can cheer the same goal at the same moment.", "Check the events carousel for the screens near you and book a spot before kick-off."] });
+  var LIVE = [];
+  function esc(t) { return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;").replace(/'/g, "&#39;"); }
+  function safeUrl(u) { return /^https?:\/\//i.test(u || "") ? esc(u) : ""; }
+  var RESULTS = [
+    { sport: "Football", img: "football", a: "Young Warriors", b: "Visitors", sc: "1 – 1", live: true, min: 63, title: "Young Warriors 1 – 1 Visitors", meta: "Live now · Big screens at Fan Zone Central", body: ["The visitors levelled just after the hour and the game has opened up, with both sides pushing for a winner.", "Fans at Fan Zone Central are on their feet. Doors are open if you want to join the watch party."], stats: [["Possession", "54% – 46%"], ["Shots", "9 – 7"], ["Corners", "5 – 3"]] },
+    { sport: "Cricket", img: "cricket", a: "Chevrons", b: "Opponents", sc: "112/3", live: true, st: "14.2 ov", title: "Chevrons 112/3 after 14.2 overs", meta: "Live now · T20 at the Cricket Lawn", body: ["The Chevrons are well ahead of the required rate, with the third-wicket pair striking boundaries at will.", "Catch the rest of the innings on the lawn screens, or replay the best shots in the video section."], stats: [["Run rate", "7.8"], ["Boundaries", "14"], ["Partnership", "58 (31)"]] },
+    { sport: "Netball", img: "netball", a: "Stars", b: "Flames", sc: "28 – 30", live: true, st: "Q3", title: "Stars 28 – 30 Flames", meta: "Live now · Arena Lounge", body: ["The Flames hold a narrow lead in the third quarter, but the Stars have the momentum after a run of four straight goals.", "The Arena Lounge crowd is loud, and tickets for the Netball Finals party go on sale after the final whistle."], stats: [["Quarter", "3 of 4"], ["Goal shooter", "78%"], ["Intercepts", "6 – 4"]] },
+    { sport: "Football", img: "football", clip: 0, a: "Warriors", b: "Chipolopolo", sc: "2 – 1", st: "FT", title: "Warriors 2 – 1 Chipolopolo", meta: "Full time · Highlights playing", body: ["A stoppage-time winner sent the terraces into a frenzy and the watch parties spilled out into the streets.", "Watch the highlight reel, then see who is on the scoresheet in the video section."], stats: [["Possession", "49% – 51%"], ["Shots", "11 – 8"], ["Cards", "1 – 2"]] },
+    { sport: "Rugby", img: "rugby", a: "Sables", b: "Rivals", sc: "31 – 20", st: "FT", title: "Sables 31 – 20 Rivals", meta: "Full time · Rugby Club Terrace", body: ["A dominant second half sealed a bonus-point win, with the forwards laying the platform and the backs finishing.", "Join the Sables Fan Night on 18 December to celebrate with the squad."], stats: [["Tries", "4 – 2"], ["Territory", "58% – 42%"], ["Turnovers", "9 – 5"]] },
+    { sport: "Netball", img: "netball", a: "Queens", b: "Challengers", sc: "41 – 38", st: "FT", title: "Queens 41 – 38 Challengers", meta: "Full time · Indoor Arena", body: ["The Queens held their nerve in a tense final quarter to edge the Challengers by three goals.", "The pre-match dance-off was a hit again, and the squad is expected at the January watch party."], stats: [["Goals", "41 – 38"], ["Accuracy", "82% – 77%"], ["Penalties", "11 – 15"]] },
+    { sport: "Cricket", img: "cricket", a: "Chevrons", b: "Opponents", sc: "168/6 – 165", st: "Won", title: "Chevrons 168/6 beat Opponents 165", meta: "Full time · Chase completed", body: ["The Chevrons chased down 165 with two balls to spare, finishing with a pair of late sixes.", "Relive the chase in the video section."], stats: [["Overs", "19.4"], ["Sixes", "9"], ["Top score", "64*"]] }
+  ];
+
+  var COMMLOG = [
+    { m: 63, k: "chance", t: "Moyo races onto a long ball and drags his shot just wide of the far post." },
+    { m: 58, k: "goal", t: "GOAL! The Visitors level it. A low cross from the right, and Phiri turns it in at the near post. 1-1." },
+    { m: 52, k: "card", t: "Yellow card for Banda after a cynical foul on the halfway line." },
+    { m: 46, k: "info", t: "We are back under way for the second half with no changes at the break." },
+    { m: 23, k: "goal", t: "GOAL! Young Warriors lead. Moyo meets Dube's corner with a firm header. 1-0." },
+    { m: 1, k: "info", t: "Kick-off. The Young Warriors get us going in front of a full Fan Zone." }
+  ];
+  var COMMNEXT = [
+    ["info", "Corner to the Young Warriors, swung to the near post and cleared."],
+    ["card", "Yellow card for the Visitors' number 8 for a late challenge."],
+    ["chance", "Dube cuts inside and curls one towards the top corner. The keeper tips it over."],
+    ["info", "Substitution for the Visitors. A fresh pair of legs in midfield."],
+    ["chance", "Ndlovu heads a free-kick over from eight yards. Fan Zone groans."],
+    ["info", "Five minutes of added time are signalled."]
+  ];
+  var COMMTAG = { goal: "Goal", card: "Card", chance: "Chance", info: "Update" };
+  function commRender() {
+    var ol = document.getElementById("commList"); if (!ol) return;
+    ol.innerHTML = COMMLOG.slice(0, 6).map(function (c) { return '<li><span class="mn">' + c.m + "'</span><span><span class=\"tg " + c.k + '">' + COMMTAG[c.k] + "</span>" + c.t + "</span></li>"; }).join("");
+    var mt = document.getElementById("commMatch"); if (mt) mt.textContent = "Young Warriors 1 – 1 Visitors · " + RESULTS[0].min + "'";
+  }
+  function commHTML(idx) {
+    return '<aside class="comm reveal" style="--d:4" aria-label="Live commentary"><div class="comm-h"><span class="live-pill"><i class="dot"></i>Live</span><b id="commMatch"></b></div><ol id="commList"></ol><button class="link" data-act="open" data-i="' + idx + '">Make a graphic from this match ' + ic("arrow") + "</button></aside>";
+  }
+  setInterval(function () {
+    var n = COMMNEXT.shift(); if (!n) return;
+    COMMLOG.unshift({ m: RESULTS[0].min, k: n[0], t: n[1] }); commRender();
+  }, 30000);
+
+  if (window.MAFStudio) MAFStudio.saved().slice().reverse().forEach(addArticle);
+  var SLIDES = [
+    { id: "home", label: "Home", icon: "home", video: "media/v1.mp4", start: 0, kicker: "Fan news & updates",
+      h1: "Your game.<br><em>Your crowd.</em>", sub: "Watch parties, match-day stories and fan moments from every stand, screen and street corner.",
+      cta: "Read the news", title: "Latest <em>fan news</em>", type: "news" },
+    { id: "events", label: "Events", icon: "ticket", video: "media/v1.mp4", start: 5, kicker: "Watch parties & tickets",
+      h1: "Watch<br><em>together.</em>", sub: "Book a seat at a big-screen watch party, a fan zone or the ground itself. The good spots go fast.",
+      cta: "Get tickets", title: "Upcoming <em>events</em>", type: "event" },
+    { id: "scores", label: "Scores & Videos", icon: "play", video: "media/v3.mp4", start: 3, kicker: "Latest scores & videos",
+      h1: "Replay<br><em>the roar.</em>", sub: "Fresh results and highlight reels from football, rugby, cricket and netball, minutes after the whistle.",
+      cta: "Watch highlights", title: "Latest <em>videos</em>", type: "video" },
+    { id: "shop", label: "Shop", icon: "bag", video: "media/v2.mp4", start: 0, kicker: "Fan shop",
+      h1: "Wear the<br><em>noise.</em>", sub: "Jerseys, scarves and watch-party gear. Every order earns loyalty points you can spend on tickets.",
+      cta: "Shop the kit", title: "Fan <em>shop</em>", type: "shop" },
+    { id: "live", label: "Live Commentary", icon: "mic", video: "media/v3.mp4", start: 6, kicker: "Live commentary & fan graphics",
+      h1: "Call it.<br><em>Create it.</em>", sub: "Follow the match as it happens, then turn the moment into a score card, goal alert, team sheet, formation or meme for Instagram.",
+      cta: "Create a graphic", title: "Choose what to <em>create</em>", type: "studio" }
+  ];
+
+  /* ---------- state ---------- */
+  var account = {
+    name: "Fans", balance: 128.5, points: 2450,
+    tickets: [
+      { id: "MAF-7Q2-481", event: "Warriors v Chipolopolo watch party", when: "Sat 12 Dec · 17:00", venue: "Fan Zone Central", zone: "Fan Zone", qty: 2 },
+      { id: "MAF-3K9-104", event: "Sables Fan Night", when: "Fri 18 Dec · 19:30", venue: "Rugby Club Terrace", zone: "General", qty: 1 }
+    ],
+    activity: [
+      { ic: "pin", sun: false, t: "Checked in at the Roar Night watch party", s: "Yesterday", a: "+50 pts", pos: true },
+      { ic: "bag", sun: true, t: "Bought a matchday jersey", s: "3 days ago", a: "−$45.00", pos: false },
+      { ic: "star", sun: true, t: "Predicted Young Warriors 2–1 correctly", s: "4 days ago", a: "+100 pts", pos: true },
+      { ic: "wallet", sun: false, t: "Wallet top-up", s: "6 days ago", a: "+$50.00", pos: true },
+      { ic: "bolt", sun: false, t: "Joined the Community fan day crew", s: "Last week", a: "+30 pts", pos: true }
+    ],
+    week: [["Mon", 2], ["Tue", 1], ["Wed", 4], ["Thu", 3], ["Fri", 6], ["Sat", 8], ["Sun", 5]]
+  };
+  var S = { i: 0, entered: false, locked: false, user: false, cart: [], pending: null, lastWheel: 0, sheetTok: 0 };
+  var booking = null;
+
+  /* ---------- build UI ---------- */
+  var stage = $("#stage"), overlay = $("#overlay");
+  $("#menu").innerHTML = SLIDES.map(function (s, i) { return '<button data-act="go" data-i="' + i + '">' + s.label + "</button>"; }).join("");
+  $("#rail").innerHTML = SLIDES.map(function (s, i) { return '<button data-act="go" data-i="' + i + '" aria-label="' + s.label + '">' + ic(s.icon) + "<span>" + s.label + "</span></button>"; }).join("") +
+    '<hr><button data-act="account" aria-label="Account">' + ic("user") + "<span>Account</span></button>";
+
+  function card(type, o, n) {
+    var st = 'style="--n:' + n + '"', img = '<img src="' + (o.src || "img/" + o.img + ".jpg") + '" alt="" loading="lazy">';
+    if (type === "news") return '<article class="card" ' + st + '><div class="thumb">' + img + '<span class="tag">' + o.tag + '</span></div><div class="cbody"><h3>' + o.title + '</h3><p class="meta">' + o.date + ' 2026</p><p class="ex">' + o.ex + '</p><div class="row"><button class="link" data-act="news" data-i="' + n + '">Read story ' + ic("arrow") + "</button></div></div></article>";
+    if (type === "event") return '<article class="card" ' + st + '><div class="thumb">' + img + '<span class="tag">' + o.tag + '</span><span class="datebadge"><small>' + o.m.toUpperCase() + "</small>" + o.d + '</span></div><div class="cbody"><h3>' + o.title + '</h3><p class="meta">' + o.when + " · " + o.venue + '</p><div class="row"><span class="price"><small>' + (o.price ? "From" : "") + "</small>" + (o.price ? "$" + o.price : "Free") + '</span><button class="btn sm" data-act="book" data-i="' + n + '">' + (o.price ? "Get ticket" : "RSVP") + "</button></div></div></article>";
+    if (type === "video") return '<article class="card" ' + st + '><button class="thumb" data-act="play" data-i="' + n + '" aria-label="Play ' + o.title + '">' + img + '<span class="tag sun">' + o.tag + '</span><span class="playbtn"><i>' + ic("play").replace('class="ic"', 'class="ic" style="width:30px;height:30px;fill:currentColor"') + '</i></span><span class="dur">' + o.dur + '</span></button><div class="cbody"><h3>' + o.title + '</h3><p class="meta">' + o.meta + '</p><div class="row"><button class="link" data-act="play" data-i="' + n + '">Watch now ' + ic("arrow") + "</button></div></div></article>";
+    if (type === "studio") return '<article class="card" ' + st + '><div class="thumb">' + img + '<span class="tag sun">' + o.tag + '</span></div><div class="cbody"><h3>' + o.title + '</h3><p class="ex">' + o.desc + '</p><div class="row"><span class="meta">JPEG · 4:5, 1:1 or 9:16</span><button class="btn sm" data-act="studio" data-i="' + n + '">Start</button></div></div></article>';
+    return '<article class="card" ' + st + '><div class="thumb">' + img + '<span class="tag">' + o.tag + '</span></div><div class="cbody"><h3>' + o.name + '</h3><p class="meta">Earn ' + Math.round(o.price * 5) + ' loyalty points</p><div class="row"><span class="price">$' + o.price + '</span><button class="btn sm" data-act="add" data-i="' + n + '">Add to cart</button></div></div></article>';
+  }
+  var DATA = { news: NEWS, event: EVENTS, video: VIDEOS, shop: SHOP, studio: (window.MAFStudio ? MAFStudio.templates : []) };
+
+  function extrasFor(id) {
+    if (id === "home") return '<span class="chip"><i class="dot"></i> Live now</span><span class="chip">Watch party <b>Fan Zone Central</b></span><span class="chip">214 fans checked in</span>';
+    if (id === "events") return '<span class="chip"><b id="countdown">Next kickoff soon</b></span><span class="chip">6 events on sale</span>';
+    if (id === "scores") return '<span class="chip"><i class="dot"></i> <span id="liveChip">3 matches live now</span></span><span class="chip">Tap any score below for the match report</span>';
+    if (id === "live") return '<span class="chip"><i class="dot"></i> Live now</span><span class="chip">Young Warriors 1 – 1 Visitors</span><span class="chip">Exports as JPEG with the MA Sports Fans logo</span>';
+    return '<span class="chip">5 points per $1</span><span class="chip">Free collection at any watch party</span>';
+  }
+
+  stage.innerHTML = SLIDES.map(function (s, i) {
+    return '<section class="slide" id="slide-' + s.id + '" data-i="' + i + '" aria-label="' + s.label + '">' +
+      '<video muted playsinline preload="' + (i === 0 ? "auto" : "metadata") + '" src="' + s.video + '" data-start="' + s.start + '"></video>' +
+      '<div class="shade"></div><div class="dim"></div>' +
+      '<div class="hero"><span class="kicker reveal" style="--d:0">' + s.kicker + '</span><h1 class="reveal" style="--d:1">' + s.h1 + '</h1><p class="sub reveal" style="--d:2">' + s.sub + '</p><button class="btn reveal" style="--d:3" data-act="open" data-i="' + i + '">' + s.cta + " " + ic("arrow") + "</button></div>" +
+      '<div class="extras reveal" style="--d:4">' + extrasFor(s.id) + "</div>" + (s.id === "live" ? commHTML(i) : "") +
+      '<div class="carousel" role="region" aria-label="' + s.label + ' carousel"><div class="car-head"><h2>' + s.title + '</h2><span class="grow"></span><div class="car-ctl"><div class="car-bar"><i></i></div><button class="sq" data-act="scroll" data-d="-1" aria-label="Scroll back">' + ic("left") + '</button><button class="sq" data-act="scroll" data-d="1" aria-label="Scroll forward">' + ic("right") + '</button><button class="sq" data-act="close-car" aria-label="Close carousel">' + ic("x") + '</button></div></div>' +
+      '<div class="track" tabindex="0">' + DATA[s.type].map(function (o, n) { return card(s.type, o, n); }).join("") + "</div></div></section>";
+  }).join("");
+
+  var slides = $$(".slide"), videos = slides.map(function (s) { return $("video", s); });
+  videos.forEach(function (v) {
+    v.addEventListener("ended", function () { v.currentTime = +v.dataset.start || 0; v.play().catch(function () {}); });
+  });
+
+  /* ---------- preloader ---------- */
+  (function () {
+    var t0 = performance.now(), dur = 3200, bar = $("#preBar"), note = $("#preNote"), btn = $("#enterBtn");
+    var lines = ["Warming up the stadium", "Hanging the flags", "Tuning the big screen", "Kick-off ready"];
+    function tick(now) {
+      var e = Math.min(1, (now - t0) / dur), p = 1 - Math.pow(1 - e, 2.2), pct = Math.round(p * 100);
+      bar.style.width = pct + "%";
+      note.textContent = e < 1 ? lines[Math.min(2, Math.floor(p * 3))] + " " + pct + "%" : "Ready for kick-off";
+      if (e < 1) requestAnimationFrame(tick); else { btn.hidden = false; btn.focus({ preventScroll: true }); }
+    }
+    requestAnimationFrame(tick);
+  })();
+
+  /* ---------- slide navigation ---------- */
+  function playVideo(i) {
+    videos.forEach(function (v, k) {
+      if (k === i) { v.currentTime = +v.dataset.start || 0; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      else setTimeout(function () { if (S.i !== k) v.pause(); }, 1100);
+    });
+  }
+  function syncChrome() {
+    $$("#menu button").forEach(function (b, k) { b.classList.toggle("on", k === S.i); });
+    $$("#rail button[data-i]").forEach(function (b, k) { b.classList.toggle("on", k === S.i); });
+    var br = $(".brand"); br.classList.toggle("away", S.i === 0); br.tabIndex = S.i === 0 ? -1 : 0; br.setAttribute("aria-hidden", S.i === 0 ? "true" : "false");
+    $("#count").innerHTML = "<b>" + (S.i + 1) + "</b> / " + SLIDES.length;
+    try { history.replaceState(null, "", "#" + SLIDES[S.i].id); } catch (e) {}
+  }
+  function go(n, dir) {
+    var N = SLIDES.length; n = (n + N) % N;
+    if (S.locked || n === S.i || !S.entered) return;
+    dir = dir || (n > S.i ? 1 : -1);
+    closeCarousel();
+    var out = slides[S.i], inn = slides[n], f = dir > 0 ? "fwd" : "back";
+    S.locked = true;
+    out.classList.remove("is-active"); out.classList.add("is-leaving", "leave-" + f);
+    inn.classList.add("is-active", "enter-" + f);
+    S.i = n; syncChrome(); playVideo(n);
+    setTimeout(function () {
+      out.classList.remove("is-leaving", "leave-fwd", "leave-back");
+      inn.classList.remove("enter-fwd", "enter-back");
+      S.locked = false;
+    }, 1020);
+  }
+  function openCarousel(i) {
+    var s = slides[i]; s.classList.add("open");
+    var t = $(".track", s); t.scrollLeft = 0; updateBar(s);
+  }
+  function closeCarousel() { slides.forEach(function (s) { s.classList.remove("open"); }); }
+  function carouselOpen() { return slides[S.i].classList.contains("open"); }
+  function updateBar(s) {
+    var t = $(".track", s), bar = $(".car-bar i", s), max = t.scrollWidth - t.clientWidth;
+    var share = Math.max(0.12, t.clientWidth / t.scrollWidth), pos = max > 0 ? t.scrollLeft / max : 0;
+    bar.style.width = share * 100 + "%"; bar.style.transform = "translateX(" + pos * (1 / share - 1) * 100 + "%)";
+  }
+  $$(".track").forEach(function (t) { t.addEventListener("scroll", function () { updateBar(t.closest(".slide")); }, { passive: true }); });
+
+  function enterSite() {
+    if (S.entered) return;
+    S.entered = true;
+    var h = location.hash.slice(1), idx = SLIDES.map(function (s) { return s.id; }).indexOf(h);
+    S.i = idx >= 0 ? idx : 0;
+    document.body.classList.add("entered");
+    $("#preloader").classList.add("out");
+    slides[S.i].classList.add("is-active", "enter-fwd");
+    syncChrome(); playVideo(S.i);
+    setTimeout(function () { slides[S.i].classList.remove("enter-fwd"); $("#preloader").style.display = "none"; }, 1100);
+    if (matchMedia("(max-width:900px) and (orientation:portrait)").matches) $("#rotate").hidden = false;
+  }
+
+  /* ---------- sheets ---------- */
+  function openSheet(html, cls, noX) {
+    S.sheetTok++;
+    overlay.innerHTML = '<div class="sheet ' + (cls || "") + '" role="dialog" aria-modal="true">' + (noX ? "" : '<button class="x" data-act="close-sheet" aria-label="Close">' + ic("x") + "</button>") + html + "</div>";
+    overlay.classList.add("show");
+    var f = $("input, .btn, button:not(.x)", overlay); if (f) setTimeout(function () { f.focus({ preventScroll: true }); }, 60);
+  }
+  function closeSheet() {
+    var tok = ++S.sheetTok;
+    $$("video", overlay).forEach(function (v) { v.pause(); });
+    overlay.classList.remove("show");
+    setTimeout(function () { if (tok === S.sheetTok) overlay.innerHTML = ""; }, 400);
+  }
+  function sheetOpen() { return (window.MAFStudio && MAFStudio.isOpen()) || overlay.classList.contains("show") || $("#article").classList.contains("show"); }
+  function toast(msg) { var t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove("show"); }, 2600); }
+
+  function openLogin(note) {
+    openSheet('<div class="login"><img src="img/logo.png" alt="MA Sports Fans!"><h2>Fan <em>log in</em></h2><p class="muted" style="margin:4px 0 0">' + (note || "Log in to see your tickets, balance and loyalty points.") + '</p>' +
+      '<form id="loginForm" novalidate><div class="field"><label for="loginUser">Username</label><input id="loginUser" autocomplete="username" autocapitalize="off" value=""></div>' +
+      '<div class="field"><label for="loginPass">Password</label><input id="loginPass" type="password" autocomplete="current-password"></div>' +
+      '<p class="err" id="loginErr" role="alert"></p><button class="btn" type="submit">Log in</button></form>' +
+      '<p class="hint">Demo account: username <b>Fans</b> · password <b>fans</b></p></div>', "narrow");
+    $("#loginForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var u = $("#loginUser").value.trim(), p = $("#loginPass").value;
+      if (u.toLowerCase() === "fans" && p === "fans") {
+        S.user = true; setAccountUI(); toast("Welcome back, Fans!");
+        var pend = S.pending; S.pending = null;
+        if (pend) pend(); else openDashboard();
+      } else { $("#loginErr").textContent = "That username or password is not right. Try the demo login shown below."; }
+    });
+  }
+  function setAccountUI() {
+    var b = $("#accountBtn");
+    b.innerHTML = S.user ? '<span class="avatar">F</span><span class="lbl">Fans <small>' + account.points.toLocaleString() + " pts</small></span>" : ic("user") + '<span class="lbl">Log in</span>';
+  }
+  function tier() { return account.points >= 3000 ? "Platinum" : "Gold supporter"; }
+  function openDashboard() {
+    var tot = account.week.reduce(function (a, w) { return a + w[1]; }, 0), max = Math.max.apply(null, account.week.map(function (w) { return w[1]; }));
+    var circ = 2 * Math.PI * 52, prog = Math.min(1, account.points / 3000), left = Math.max(0, 3000 - account.points);
+    var tcount = account.tickets.reduce(function (a, t) { return a + t.qty; }, 0);
+    openSheet('<div class="dash-head"><h2>Hey, <em>Fans!</em></h2><span class="tier">' + ic("star") + tier() + '</span><span class="grow"></span><button class="btn ghost sm" data-act="logout">Log out</button></div>' +
+      '<div class="dgrid">' +
+      '<section class="panel c4"><h3>Wallet balance ' + ic("wallet") + '</h3><div class="bal"><small>$</small>' + account.balance.toFixed(2) + '</div><p class="muted" style="margin:6px 0 0">Spend it on tickets and fan shop orders.</p><div class="row-btns"><button class="btn sm" data-act="topup" data-a="10">+ $10</button><button class="btn sm teal" data-act="topup" data-a="20">+ $20</button><button class="btn sm ghost" data-act="topup" data-a="50">+ $50</button></div></section>' +
+      '<section class="panel c4"><h3>Loyalty points ' + ic("star") + '</h3><div class="ringwrap"><svg class="ring" viewBox="0 0 124 124" role="img" aria-label="' + account.points + ' of 3000 points"><circle cx="62" cy="62" r="52" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="12"/><circle cx="62" cy="62" r="52" fill="none" stroke="#ffc928" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + (circ * prog).toFixed(1) + " " + circ.toFixed(1) + '" transform="rotate(-90 62 62)"/><text x="62" y="64" text-anchor="middle">' + account.points.toLocaleString() + '</text><text class="sm" x="62" y="84" text-anchor="middle">POINTS</text></svg><div><b style="font:800 1.2rem var(--font-display);letter-spacing:.06em;text-transform:uppercase">' + (left ? left.toLocaleString() + " to Platinum" : "Platinum unlocked") + '</b><p class="muted" style="margin:4px 0 0;font-size:.92rem">Platinum gets a free scarf and early access to tickets.</p></div></div></section>' +
+      '<section class="panel c4"><h3>This season ' + ic("bolt") + '</h3><div class="stat3"><div><b>' + tcount + '</b><span>Tickets held</span></div><div><b>' + tot + '</b><span>Activities this week</span></div><div><b>6</b><span>Week streak</span></div></div><div class="row-btns"><button class="btn sm" data-act="go-events">Find a watch party</button></div></section>' +
+      '<section class="panel c5"><h3>My tickets <span>' + account.tickets.length + ' bookings</span></h3><div class="tickets">' + account.tickets.map(function (t) { return '<div class="stub"><div class="a"><h4>' + t.event + '</h4><p>' + t.when + " · " + t.venue + '</p><p class="code">' + t.id + " · " + t.zone + '</p></div><div class="b"><strong>×' + t.qty + '</strong><span>Admit</span></div></div>'; }).join("") + '</div></section>' +
+      '<section class="panel c7"><h3>Activity this week <span>' + tot + ' total</span></h3><div class="bars">' + account.week.map(function (w, k) { return '<div class="' + (k === 6 ? "today" : "") + '"><b>' + w[1] + '</b><i style="height:' + Math.round(w[1] / max * 100 * 0.78) + '%"></i>' + w[0] + "</div>"; }).join("") + '</div><ul class="feed" style="margin-top:14px">' + account.activity.slice(0, 5).map(function (a) { return '<li><span class="fi ' + (a.sun ? "sun" : "") + '">' + ic(a.ic) + '</span><div><p>' + a.t + '</p><small>' + a.s + '</small></div><span class="amt ' + (a.pos ? "pos" : "neg") + '">' + a.a + "</span></li>"; }).join("") + "</ul></section>" +
+      "</div>", "wide");
+  }
+
+  function openNews(i) {
+    var n = NEWS[i];
+    openSheet('<div class="story"><img src="img/' + n.img + '.jpg" alt=""><div class="pad"><span class="tag sun" style="position:static;display:inline-block">' + n.tag + '</span><h2 style="margin-top:12px">' + n.title + '</h2><p class="muted">' + n.date + ' 2026</p>' + n.body.map(function (p) { return "<p>" + p + "</p>"; }).join("") + '<button class="btn" data-act="go-events">Find a watch party ' + ic("arrow") + "</button></div></div>", "mid");
+  }
+  function openVideo(i) {
+    var v = VIDEOS[i];
+    openSheet('<div class="vid"><video src="' + CLIPS[v.clip] + '" controls autoplay playsinline></video><div class="pad"><span class="tag sun" style="position:static;display:inline-block">' + v.tag + '</span><h2 style="margin-top:12px">' + v.title + '</h2><p class="muted">' + v.meta + "</p></div></div>", "mid");
+  }
+
+  /* booking */
+  function zones(ev) { return ev.price ? [["General", ev.price], ["Fan Zone", ev.price + 10], ["VIP lounge", ev.price + 35]] : [["RSVP", 0]]; }
+  function openBooking(i) {
+    if (!S.user) { S.pending = function () { openBooking(i); }; openLogin("Log in to book your ticket."); return; }
+    booking = { i: i, z: 0, q: 1 }; renderBooking(true);
+  }
+  function renderBooking(first) {
+    var ev = EVENTS[booking.i], zs = zones(ev), total = zs[booking.z][1] * booking.q, pts = Math.round(total * 5), short = total > account.balance;
+    var html = '<div class="pad book"><span class="tag sun" style="position:static;display:inline-block">' + ev.tag + '</span><h2 style="margin-top:12px">' + ev.title + '</h2><p class="muted" style="margin:0">' + ev.when + " · " + ev.venue + '</p><div class="lines">' +
+      zs.map(function (z, k) { return '<button class="opt ' + (k === booking.z ? "on" : "") + '" data-act="zone" data-k="' + k + '"><b>' + z[0] + '</b><span class="price">' + (z[1] ? "$" + z[1] : "Free") + "</span></button>"; }).join("") +
+      '</div><div class="opt" style="cursor:default"><b>Tickets</b><span class="stepper"><button data-act="qty" data-d="-1" aria-label="Fewer">−</button><output>' + booking.q + '</output><button data-act="qty" data-d="1" aria-label="More">+</button></span></div>' +
+      '<div class="totals" style="margin-top:16px"><div><span class="muted">Wallet balance</span><span>' + money(account.balance) + '</span></div><div><span class="muted">Points earned</span><span>+' + pts + '</span></div><div class="big"><span>Total</span><span>' + (total ? money(total) : "Free") + "</span></div></div>" +
+      (short ? '<p class="err">Your balance is short by ' + money(total - account.balance) + '. Top up your wallet in the dashboard.</p>' : "") +
+      '<button class="btn" data-act="confirm-book" ' + (short ? "disabled" : "") + ">Confirm booking</button></div>";
+    if (first) openSheet(html, "narrow book"); else { var sh = $(".sheet", overlay); sh.innerHTML = '<button class="x" data-act="close-sheet" aria-label="Close">' + ic("x") + "</button>" + html; }
+  }
+  function code() { var c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", s = ""; for (var k = 0; k < 3; k++) s += c[Math.floor(Math.random() * c.length)]; return "MAF-" + s + "-" + (100 + Math.floor(Math.random() * 900)); }
+  function confirmBooking() {
+    var ev = EVENTS[booking.i], z = zones(ev)[booking.z], total = z[1] * booking.q;
+    if (total > account.balance) return;
+    account.balance -= total; account.points += Math.round(total * 5) + (total ? 0 : 30);
+    account.tickets.unshift({ id: code(), event: ev.title, when: ev.when, venue: ev.venue, zone: z[0], qty: booking.q });
+    account.activity.unshift({ ic: "ticket", sun: true, t: (total ? "Booked " : "RSVP for ") + ev.title, s: "Just now", a: total ? "−" + money(total) : "+30 pts", pos: !total });
+    setAccountUI(); toast(booking.q + " ticket" + (booking.q > 1 ? "s" : "") + " booked. See them in your dashboard."); openDashboard();
+  }
+
+  /* cart */
+  function cartCount() { return S.cart.reduce(function (a, c) { return a + c.q; }, 0); }
+  function syncCart() { var b = $("#cartBadge"), n = cartCount(); b.textContent = n; b.hidden = !n; }
+  function openCart() {
+    if (!S.cart.length) { openSheet('<div class="pad"><h2>Your <em>cart</em></h2><p class="muted">Nothing here yet. Add a jersey or a watch party pack from the shop.</p><button class="btn" data-act="go-shop">Open the shop</button></div>', "narrow"); return; }
+    var total = S.cart.reduce(function (a, c) { return a + SHOP[c.i].price * c.q; }, 0), short = S.user && total > account.balance;
+    openSheet('<div class="pad"><h2>Your <em>cart</em></h2>' + S.cart.map(function (c) { var p = SHOP[c.i]; return '<div class="cartline"><img src="img/' + p.img + '.jpg" alt=""><div><h4>' + p.name + '</h4><span class="muted">$' + p.price + ' each</span></div><span class="stepper"><button data-act="cqty" data-i="' + c.i + '" data-d="-1" aria-label="Fewer">−</button><output>' + c.q + '</output><button data-act="cqty" data-i="' + c.i + '" data-d="1" aria-label="More">+</button></span></div>'; }).join("") +
+      '<div class="totals" style="margin-top:14px"><div><span class="muted">Points earned</span><span>+' + Math.round(total * 5) + '</span></div><div class="big"><span>Total</span><span>' + money(total) + '</span></div></div>' +
+      (short ? '<p class="err">Your balance is ' + money(account.balance) + '. Top up your wallet to check out.</p>' : "") +
+      '<button class="btn" data-act="checkout" ' + (short ? "disabled" : "") + ">" + (S.user ? "Pay from wallet" : "Log in to check out") + "</button></div>", "narrow");
+  }
+  function checkout() {
+    if (!S.user) { S.pending = openCart; openLogin("Log in to pay from your wallet."); return; }
+    var total = S.cart.reduce(function (a, c) { return a + SHOP[c.i].price * c.q; }, 0);
+    if (total > account.balance) return;
+    account.balance -= total; account.points += Math.round(total * 5);
+    account.activity.unshift({ ic: "bag", sun: true, t: "Fan shop order (" + cartCount() + " items)", s: "Just now", a: "−" + money(total), pos: false });
+    S.cart = []; syncCart(); setAccountUI(); toast("Order placed. Points added."); openDashboard();
+  }
+
+
+  /* ---------- tickers ---------- */
+  function resultSt(r) { return r.live && r.min != null ? r.min + "'" : (r.st || ""); }
+  function scoreItem(r, i) {
+    return '<button class="tk-item" data-act="story" data-src="result" data-i="' + i + '"><span class="lg">' + r.sport + "</span>" +
+      (r.live ? '<span class="live-pill"><i class="dot"></i>Live <span class="lm" data-i="' + i + '">' + resultSt(r) + "</span></span>" : "") +
+      "<span>" + r.a + '</span><span class="sc">' + r.sc + "</span><span>" + r.b + "</span>" + (r.live ? "" : '<span class="st">' + r.st + "</span>") + "</button>";
+  }
+  function buildTickers() {
+    var dupe = function (h) { return h + h.replace(/<button class="tk-item"/g, '<button tabindex="-1" aria-hidden="true" class="tk-item"'); };
+    var items = LIVE.map(function (n, i) { return { n: n, src: "feed", i: i }; }).concat(NEWS.map(function (n, i) { return { n: n, src: "news", i: i }; }));
+    var nh = items.map(function (o) { var n = o.n; return '<button class="tk-item" data-act="story" data-src="' + o.src + '" data-i="' + o.i + '"><i class="sep"></i>' + (n.clip !== undefined ? ic("play") : "") + (o.src === "feed" ? '<b class="srcb">' + n.source + "</b> " : "") + n.title + "</button>"; }).join("");
+    $("#newsTrack").innerHTML = dupe(nh); $("#newsTrack").style.setProperty("--dur", items.length * 9 + "s");
+    $("#scoreTrack").innerHTML = dupe(RESULTS.map(scoreItem).join("")); $("#scoreTrack").style.setProperty("--dur", RESULTS.length * 10 + "s");
+    var live = RESULTS.filter(function (r) { return r.live; }).length;
+    $("#liveCount").textContent = live;
+    var lc = $("#liveChip"); if (lc) lc.textContent = live + " matches live now";
+  }
+  setInterval(function () {
+    RESULTS.forEach(function (r, i) {
+      if (r.live && r.min != null) { r.min = Math.min(90, r.min + 1); $$('.lm[data-i="' + i + '"]').forEach(function (el) { el.textContent = resultSt(r); }); }
+    });
+  }, 60000);
+
+  /* ---------- full-screen article ---------- */
+  var artTok = 0;
+  function articleOpen() { return $("#article").classList.contains("show"); }
+  function openArticle(src, i) {
+    var a, art = $("#article");
+    if (src === "news") { var n = NEWS[i]; a = { remote: n.src, img: n.img, clip: n.clip, tag: n.tag, title: n.title, meta: n.date + " 2026", body: n.body, cta: "Find a watch party" }; }
+    else if (src === "feed") { var f = LIVE[i]; a = { remote: f.img, img: "football", tag: f.source, title: f.title, meta: f.source + (f.date ? " · " + f.date : ""), body: f.body, link: f.link, linkLabel: "Read the full story on " + f.source }; }
+    else { var r = RESULTS[i]; a = { img: r.img, clip: r.clip, tag: r.sport, live: r.live, st: resultSt(r), title: r.title, meta: r.meta, body: r.body, stats: r.stats, cta: r.live ? "Join a watch party" : "Find a watch party" }; }
+    var media = a.clip !== undefined ? '<video src="' + CLIPS[a.clip] + '" controls autoplay playsinline></video>' : '<img src="' + (a.remote || "img/" + a.img + ".jpg") + '" alt="">';
+    art.innerHTML = '<button class="art-x" data-act="close-article" aria-label="Close article">' + ic("x") + " Close</button>" +
+      '<div class="art-media">' + media + (a.live ? '<span class="live-badge"><i class="dot"></i> Live ' + a.st + "</span>" : "") + "</div>" +
+      '<div class="art-text"><div class="art-tags"><span class="tag sun">' + a.tag + "</span>" + (a.live ? '<span class="live-badge"><i class="dot"></i> Live match</span>' : "") + "</div><h2>" + a.title + '</h2><p class="meta">' + a.meta + "</p>" +
+      a.body.map(function (p) { return "<p>" + p + "</p>"; }).join("") +
+      (a.stats ? '<div class="stats">' + a.stats.map(function (x) { return "<div><span>" + x[0] + "</span><span>" + x[1] + "</span></div>"; }).join("") + "</div>" : "") +
+      (a.link ? '<a class="btn" href="' + a.link + '" target="_blank" rel="noopener noreferrer">' + a.linkLabel + " " + ic("arrow") + "</a>" : '<button class="btn" data-act="go-events">' + a.cta + " " + ic("arrow") + "</button>") + "</div>";
+    var im = $(".art-media img", art); if (im && a.remote) im.addEventListener("error", function () { im.src = "img/football.jpg"; }, { once: true });
+    artTok++; art.scrollTop = 0; $(".art-text", art).scrollTop = 0;
+    art.classList.add("show");
+    setTimeout(function () { var x = $(".art-x", art); if (x) x.focus({ preventScroll: true }); }, 80);
+  }
+  function closeArticle() {
+    var art = $("#article"), tok = ++artTok;
+    $$("video", art).forEach(function (v) { v.pause(); });
+    art.classList.remove("show");
+    setTimeout(function () { if (tok === artTok) art.innerHTML = ""; }, 800);
+  }
+
+  /* ---------- events ---------- */
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest("[data-act]");
+    if (el) {
+      var a = el.dataset.act, i = +el.dataset.i;
+      switch (a) {
+        case "enter": enterSite(); break;
+        case "go": e.preventDefault(); if (sheetOpen()) closeSheet(); go(i); break;
+        case "prev": go(S.i - 1, -1); break;
+        case "next": go(S.i + 1, 1); break;
+        case "open": openCarousel(i); break;
+        case "close-car": closeCarousel(); break;
+        case "scroll": var t = $(".track", slides[S.i]); t.scrollBy({ left: +el.dataset.d * t.clientWidth * 0.8, behavior: "smooth" }); break;
+        case "account": S.user ? openDashboard() : openLogin(); break;
+        case "logout": S.user = false; setAccountUI(); closeSheet(); toast("Logged out. See you at the next watch party."); break;
+        case "cart": openCart(); break;
+        case "close-sheet": closeSheet(); break;
+        case "news": openArticle("news", i); break;
+        case "story": openArticle(el.dataset.src, i); break;
+        case "close-article": closeArticle(); break;
+        case "studio": if (window.MAFStudio) MAFStudio.open(MAFStudio.templates[i].id); break;
+        case "play": openVideo(i); break;
+        case "book": openBooking(i); break;
+        case "zone": booking.z = +el.dataset.k; renderBooking(); break;
+        case "qty": booking.q = Math.min(6, Math.max(1, booking.q + +el.dataset.d)); renderBooking(); break;
+        case "confirm-book": confirmBooking(); break;
+        case "add":
+          var f = S.cart.filter(function (c) { return c.i === i; })[0]; if (f) f.q++; else S.cart.push({ i: i, q: 1 });
+          syncCart(); toast(SHOP[i].name + " added to cart"); break;
+        case "cqty":
+          var c = S.cart.filter(function (c) { return c.i === i; })[0]; c.q += +el.dataset.d;
+          if (c.q < 1) S.cart = S.cart.filter(function (x) { return x !== c; });
+          syncCart(); openCart(); break;
+        case "checkout": checkout(); break;
+        case "topup": account.balance += +el.dataset.a; account.activity.unshift({ ic: "wallet", sun: false, t: "Wallet top-up", s: "Just now", a: "+" + money(+el.dataset.a), pos: true }); toast("Added " + money(+el.dataset.a) + " to your wallet"); openDashboard(); break;
+        case "go-events": closeArticle(); closeSheet(); go(1); setTimeout(function () { openCarousel(1); }, 1100); break;
+        case "go-shop": closeSheet(); go(3); setTimeout(function () { openCarousel(3); }, 1100); break;
+        case "hide-rotate": $("#rotate").hidden = true; break;
+      }
+      return;
+    }
+    if (e.target === overlay) closeSheet();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (!S.entered) { if (e.key === "Enter" && !$("#enterBtn").hidden) enterSite(); return; }
+    if (e.key === "Escape") { if (window.MAFStudio && MAFStudio.isOpen()) { MAFStudio.close(); return; } if (articleOpen()) closeArticle(); else if (sheetOpen()) closeSheet(); else closeCarousel(); return; }
+    if (sheetOpen()) return;
+    if (carouselOpen()) { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { var t = $(".track", slides[S.i]); t.scrollBy({ left: (e.key === "ArrowRight" ? 1 : -1) * t.clientWidth * 0.5, behavior: "smooth" }); } return; }
+    if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    if (e.key === "ArrowRight" || e.key === "PageDown") go(S.i + 1, 1);
+    if (e.key === "ArrowLeft" || e.key === "PageUp") go(S.i - 1, -1);
+  });
+  stage.addEventListener("wheel", function (e) {
+    if (sheetOpen()) return;
+    if (carouselOpen()) { var t = $(".track", slides[S.i]); if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { t.scrollLeft += e.deltaY; e.preventDefault(); } return; }
+    var now = Date.now(); if (Math.abs(e.deltaY) + Math.abs(e.deltaX) < 30 || now - S.lastWheel < 1100) return;
+    S.lastWheel = now; var d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; go(S.i + (d > 0 ? 1 : -1), d > 0 ? 1 : -1);
+  }, { passive: false });
+  var tx = 0, ty = 0;
+  stage.addEventListener("touchstart", function (e) { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+  stage.addEventListener("touchend", function (e) {
+    if (carouselOpen() || sheetOpen()) return;
+    var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) go(S.i + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+  }, { passive: true });
+  window.addEventListener("hashchange", function () { var k = SLIDES.map(function (s) { return s.id; }).indexOf(location.hash.slice(1)); if (k >= 0 && k !== S.i) go(k); });
+  window.addEventListener("resize", function () { slides.forEach(updateBar); });
+
+  /* countdown to the first listed watch party */
+  function countdown() {
+    var el = $("#countdown"); if (!el) return;
+    var ms = new Date("2026-12-12T17:00:00+02:00") - Date.now();
+    if (ms <= 0) { el.textContent = "Kick-off day"; return; }
+    var d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4);
+    el.textContent = "Next kick-off in " + d + "d " + h + "h " + m + "m";
+  }
+  countdown(); setInterval(countdown, 30000);
+  /* live soccer headlines from the /api/soccer route (BBC Sport and Sky Sports RSS); the sample news stays if it is not reachable */
+  function loadLiveFeed() {
+    if (!window.fetch) return;
+    fetch(window.MAF_FEED_URL || "/api/soccer", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (d) {
+      var list = (d && d.articles || []).slice(0, 12);
+      if (!list.length) return;
+      LIVE = list.map(function (a) {
+        var dt = new Date(a.pubDate), ok = !isNaN(dt);
+        return { source: esc(a.source), title: esc(a.title), img: safeUrl(a.image), link: safeUrl(a.link), date: ok ? dt.toLocaleDateString(undefined, { day: "numeric", month: "short" }) : "", body: a.description ? [esc(a.description)] : ["Open the full story at the source."] };
+      }).filter(function (a) { return a.title; });
+      buildTickers();
+    }).catch(function () {});
+  }
+  loadLiveFeed(); setInterval(loadLiveFeed, 600000);
+  buildTickers(); setAccountUI(); syncCart();
+  window.__maf = { go: go, S: S, toast: toast };
+  if (window.MAFStudio) {
+    MAFStudio.live = function () { return { min: RESULTS[0].min }; };
+    MAFStudio.onSave = function (r) { addArticle(r); buildTickers(); };
+    MAFStudio.onRemove = function (id) { for (var k = NEWS.length - 1; k >= 0; k--) if (NEWS[k].id === id) NEWS.splice(k, 1); buildTickers(); };
+  }
+  commRender();
+})();
+</script>

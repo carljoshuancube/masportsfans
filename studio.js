@@ -44,7 +44,7 @@
       opp: "Visitors", kick: "17:00", formation: "4-3-3",
       lineup: "Chirwa\nMoyo\nDube\nSibanda\nNdlovu\nPhiri\nBanda\nMwale\nTembo\nZulu\nKunda",
       subs: "Chanda, Mutale, Sithole, Ncube, Lungu, Jere, Katanga",
-      sStyle: "stadium", gStyle: "frame", tStyle: "split", title: "Fan Zone crowd breaks the watch party record", article: "More than 4,000 fans packed the Fan Zone for Saturday's derby, the biggest watch party the site has hosted. Gates opened at noon and the big screens were full by kick-off. Organisers say the next one moves to a bigger venue.", summary: "", memeLayout: "classic", topText: "When the referee says 5 minutes of added time", botText: "And the whole fan zone starts counting", capA: "Expectation", capB: "Reality"
+      gx: 50, gy: 50, side: "left", tagline: "SEE YOU NEXT WEEK", sStyle: "stadium", gStyle: "frame", tStyle: "split", title: "Fan Zone crowd breaks the watch party record", article: "More than 4,000 fans packed the Fan Zone for Saturday's derby, the biggest watch party the site has hosted. Gates opened at noon and the big screens were full by kick-off. Organisers say the next one moves to a bigger venue.", summary: "", memeLayout: "classic", topText: "When the referee says 5 minutes of added time", botText: "And the whole fan zone starts counting", capA: "Expectation", capB: "Reality"
     }
   };
   var cv, ctx, W = 1080, H = 1350, dl = null, root, ctl, built = false, raf = 0, lastFocus = null;
@@ -123,6 +123,7 @@
   function drawScore(x) {
     var f = ST.f, hc = CLUBS[ST.home], ac = CLUBS[ST.away], acc = accent(), cs = Math.min(290, H * 0.215), cy = H * 0.3;
     bgBase(x, [shade(hc.a, -0.6), "#061418", shade(ac.a, -0.6)], ST.photo.a, 0.72);
+    x.save(); posShift(x);
     T(x, U(f.comp), W / 2, H * 0.085, { size: 54, weight: 800, align: "center", ls: 6, max: W - 140 });
     para(x, W / 2 - 70, H * 0.1, 140, 10, 8, acc);
     var live = f.status === "LIVE", label = live ? "LIVE " + (f.liveMin || "") : f.status === "HT" ? "HALF TIME" : "FULL TIME", tw = measure(x, label, 44, { ls: 4 }), pw = tw + (live ? 90 : 70), py = H * 0.125;
@@ -143,6 +144,7 @@
       lines.forEach(function (l, k) { T(x, l, c[1], gy + 56 + k * 52, { size: 46, weight: 700, align: "center", max: 400, body: false }); });
     });
     T(x, U((f.venue || "") + (f.venue && f.date ? "  ·  " : "") + (f.date || "")), W / 2, H - Math.max(215, H * 0.165), { size: 40, weight: 700, align: "center", ls: 4, color: "rgba(255,255,255,.72)", max: W - 140 });
+    x.restore();
   }
   function drawGoal(x) {
     var f = ST.f, hc = CLUBS[ST.home], ac = CLUBS[ST.away], acc = accent();
@@ -150,6 +152,7 @@
     if (ST.photo.a) cover(x, ST.photo.a, 0, 0, W, H, ST.pos.a);
     else T(x, String(f.number), W / 2, H * 0.72, { size: H * 0.72, weight: 900, italic: true, align: "center", color: "rgba(255,255,255,.1)" });
     var sh = x.createLinearGradient(0, 0, 0, H); sh.addColorStop(0, "rgba(6,20,24,.6)"); sh.addColorStop(0.32, "rgba(6,20,24,0)"); sh.addColorStop(0.5, "rgba(6,20,24,.15)"); sh.addColorStop(0.9, "rgba(6,20,24,.96)"); x.fillStyle = sh; x.fillRect(0, 0, W, H);
+    x.save(); posShift(x);
     T(x, "GOAL!", W / 2, H * 0.205, { size: 400, weight: 900, italic: true, align: "center", color: acc, stroke: "#061418", sw: 22, max: W - 120 });
     var mw = measure(x, f.minute || "", 92, { italic: true, weight: 900 }) + 90; para(x, W / 2 - mw / 2, H * 0.222, mw, 112, 16, "#fff");
     T(x, f.minute || "", W / 2, H * 0.222 + 88, { size: 92, weight: 900, italic: true, align: "center", color: "#061418" });
@@ -162,6 +165,7 @@
     T(x, (f.hsc === "" ? 0 : f.hsc) + " – " + (f.asc === "" ? 0 : f.asc), W / 2, ry + 52, { size: 150, weight: 900, italic: true, align: "center", stroke: "#061418", sw: 10 });
     T(x, U(cname("home") + "  v  " + cname("away")), W / 2, ry + 120, { size: 40, weight: 700, align: "center", ls: 4, max: W - 440, color: "rgba(255,255,255,.8)" });
     if (f.assist) T(x, U(f.assist), W / 2, ry + 168, { size: 42, weight: 700, align: "center", ls: 4, color: acc, max: W - 440 });
+    x.restore();
   }
   function drawSheet(x) {
     var f = ST.f, hc = CLUBS[ST.home], acc = accent(), L = lineup(), two = H <= 1100;
@@ -259,6 +263,7 @@
     if (ST.photo.a) cover(x, ST.photo.a, 0, 0, W, H, ST.pos.a);
     else { var rg = x.createRadialGradient(W / 2, H * 0.52, 20, W / 2, H * 0.52, W * 0.8); rg.addColorStop(0, "rgba(120,170,230,.55)"); rg.addColorStop(1, "rgba(120,170,230,0)"); x.fillStyle = rg; x.fillRect(0, 0, W, H); for (var i = 0; i < 14; i++) { x.beginPath(); x.arc(W * (0.08 + i * 0.065), H * (0.44 + Math.abs(7 - i) * 0.006), 9, 0, 7); x.fillStyle = "rgba(255,255,255,.85)"; x.fill(); } x.fillStyle = "#0d6a33"; x.fillRect(0, H * 0.7, W, H * 0.3); }
     var sh = x.createLinearGradient(0, 0, 0, H); sh.addColorStop(0, "rgba(2,8,20,.9)"); sh.addColorStop(0.42, "rgba(2,8,20,.35)"); sh.addColorStop(0.7, "rgba(2,8,20,0)"); x.fillStyle = sh; x.fillRect(0, 0, W, H);
+    x.save(); posShift(x);
     T(x, U(f.comp), W / 2, H * 0.1, { size: 50, weight: 800, align: "center", ls: 10, max: W - 160 });
     para(x, W / 2 - 40, H * 0.115, 80, 8, 6, acc);
     var cy = H * 0.27, sz = Math.min(330, H * 0.25), by = cy + sz * 0.34;
@@ -270,6 +275,7 @@
     x.fillStyle = "#fff"; x.fillRect(W / 2 - 38, cy - 5, 76, 11);
     var sc = (f.hScorers || "").split("\n").concat((f.aScorers || "").split("\n")).map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 8);
     sc.forEach(function (l, k) { T(x, U(l), W / 2, by + 56 + k * 40, { size: 31, weight: 600, align: "center", ls: 2, color: "rgba(255,255,255,.92)" }); });
+    x.restore();
   }
   function drawGoalFrame(x) {
     var f = ST.f, hc = CLUBS[ST.home], ac = CLUBS[ST.away], navy = "#0b1470", m = Math.round(W * 0.06);
@@ -278,6 +284,7 @@
     var ng = x.createLinearGradient(0, m, 0, H - m); ng.addColorStop(0, "#0d1b86"); ng.addColorStop(1, "#08104f"); x.fillStyle = ng; x.fillRect(m, m, W - 2 * m, H - 2 * m);
     if (ST.photo.a) { x.save(); x.beginPath(); x.rect(m, m, W - 2 * m, H - 2 * m); x.clip(); cover(x, ST.photo.a, m, m, W - 2 * m, H - 2 * m, ST.pos.a); x.fillStyle = "rgba(8,16,79,.62)"; x.fillRect(m, m, W - 2 * m, H - 2 * m); x.restore(); }
     x.strokeStyle = "rgba(90,120,255,.22)"; x.lineWidth = 3; for (var k = 0; k < 4; k++) { x.beginPath(); x.moveTo(m, H * (0.2 + k * 0.22)); x.bezierCurveTo(W * 0.3, H * (0.1 + k * 0.22), W * 0.6, H * (0.32 + k * 0.22), W - m, H * (0.18 + k * 0.22)); x.stroke(); }
+    x.save(); posShift(x);
     crest(x, W / 2, H * 0.17, Math.min(210, H * 0.17), hc, ST.crest.home);
     var gy = H * 0.56, gg = x.createLinearGradient(0, gy - 330, 0, gy); gg.addColorStop(0, "#e11d8e"); gg.addColorStop(1, "#ff4d4d");
     T(x, "GOAL!", W / 2 - 10, gy, { size: 460, weight: 900, italic: true, align: "center", color: gg, max: W - 2 * m - 60 });
@@ -285,6 +292,7 @@
     T(x, U(f.player), W / 2, by + 74, { size: 62, weight: 800, align: "center", ls: 2, color: "#ff3d7f", max: bw - 60 });
     T(x, (f.minute || "") + "   ·   " + CLUBS[ST.home].s + " " + (f.hsc === "" ? 0 : f.hsc) + " – " + (f.asc === "" ? 0 : f.asc) + " " + CLUBS[ST.away].s, W / 2, by + bh + 64, { size: 46, weight: 700, align: "center", ls: 4, color: "#fff" });
     if (f.assist) T(x, U(f.assist), W / 2, by + bh + 120, { size: 34, weight: 600, align: "center", ls: 4, color: "rgba(255,255,255,.7)" });
+    x.restore();
   }
   function drawSheetSplit(x) {
     var f = ST.f, hc = CLUBS[ST.home], ac = CLUBS[ST.away], acc = accent(), dark = second(hc), L = lineup(), sx = Math.round(W * 0.52), ink = inkOn(acc);
@@ -384,6 +392,180 @@
     tl.forEach(function (l, k) { T(x, l, mx, tBase + k * lh, { size: ts, weight: 900, italic: true }); });
   }
 
+  /* ---------- more layouts (score cards and goal graphics) ---------- */
+  function posShift(x) { x.translate((ST.f.gx - 50) * W / 100 * 0.5, (ST.f.gy - 50) * H / 100 * 0.5); }
+  function deepc(c) { return lum(c.a) > 0.4 ? (lum(c.b) < 0.4 ? c.b : shade(c.a, -0.55)) : c.a; }
+  function nums() { return [ST.f.hsc === "" ? 0 : ST.f.hsc, ST.f.asc === "" ? 0 : ST.f.asc]; }
+  function words() { var s = ST.f.status; return s === "LIVE" ? ["LIVE", "SCORE"] : s === "HT" ? ["HALF", "TIME"] : ["FULL", "TIME"]; }
+  function scorersOf(k) { return (ST.f[k + "Scorers"] || "").split("\n").map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 6); }
+  function rgba(h, a) { var c = hex2rgb(h); return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")"; }
+  function photoOr(x, dx, dy, dw, dh, c1, c2, dim) {
+    var g = x.createLinearGradient(dx, dy, dx + dw, dy + dh); g.addColorStop(0, c1); g.addColorStop(1, c2); x.fillStyle = g; x.fillRect(dx, dy, dw, dh);
+    if (ST.photo.a) { cover(x, ST.photo.a, dx, dy, dw, dh, ST.pos.a); if (dim) { x.fillStyle = "rgba(0,0,0," + dim + ")"; x.fillRect(dx, dy, dw, dh); } }
+  }
+  function torn(x, px, py, pw, top) {
+    var r = rng(top ? 5 : 9), dir = top ? -1 : 1; x.save(); x.shadowColor = "rgba(0,0,0,.25)"; x.shadowBlur = 14; x.shadowOffsetY = 4 * dir * -1;
+    x.beginPath(); x.moveTo(px - 6, py + dir * 40);
+    for (var i = 0; i <= pw + 12; i += 14) x.lineTo(px - 6 + i, py + (top ? -1 : 1) * (r() * 20 - 8) * -1);
+    x.lineTo(px + pw + 6, py + dir * 40); x.closePath(); x.fillStyle = "#f6f6f6"; x.fill(); x.restore();
+  }
+  function drawScoreTorn(x) {
+    var f = ST.f, hc = CLUBS[ST.home], ac = CLUBS[ST.away], n = nums(), r = rng(11), dh = deepc(hc), da = deepc(ac), i;
+    x.fillStyle = "#f3f1f4"; x.fillRect(0, 0, W, H);
+    if (ST.photo.a) { x.globalAlpha = 0.16; cover(x, ST.photo.a, 0, 0, W, H, ST.pos.a); x.globalAlpha = 1; }
+    x.strokeStyle = "rgba(0,0,0,.07)"; x.lineWidth = 3; for (i = 0; i < 9; i++) { x.beginPath(); x.moveTo(r() * W, r() * H); x.bezierCurveTo(r() * W, r() * H, r() * W, r() * H, r() * W, r() * H); x.stroke(); }
+    para(x, -60, H - 260, 300, 260, 0, dh); para(x, W - 240, H - 260, 300, 260, 0, da);
+    x.save(); posShift(x);
+    var py = H * 0.34, ph = H * 0.33, pw = W * 0.37, lx = W * 0.1, rx = W * 0.53, w2 = words();
+    x.save(); x.translate(W / 2, py - 90); x.rotate(-0.07); var tg = x.createLinearGradient(-W * 0.3, 0, W * 0.3, 0); tg.addColorStop(0, dh); tg.addColorStop(1, da);
+    T(x, w2[0] + "-" + w2[1], 0, 0, { size: Math.min(220, H * 0.16), weight: 900, italic: true, align: "center", color: tg, stroke: "#fff", sw: 10, max: W * 0.8 }); x.restore();
+    [[lx, dh, n[0], -1, cname("home")], [rx, da, n[1], 1, cname("away")]].forEach(function (p, k) {
+      var g = x.createLinearGradient(0, py, 0, py + ph); g.addColorStop(0, k ? shade(p[1], 0.35) : shade(p[1], -0.3)); g.addColorStop(1, k ? shade(p[1], -0.3) : shade(p[1], 0.35)); x.fillStyle = g; x.fillRect(p[0], py, pw, ph);
+      torn(x, p[0], py, pw, true); torn(x, p[0], py + ph, pw, false);
+      T(x, String(p[2]), p[0] + pw / 2, py + ph * 0.5 + ph * 0.3, { size: ph * 0.85, weight: 700, align: "center", color: "#fff" });
+      x.save(); x.translate(p[3] < 0 ? p[0] - 36 : p[0] + pw + 36, py + ph / 2); x.rotate(p[3] * -Math.PI / 2); x.fillStyle = shade(p[1], 0.15); x.fillRect(-170, -32, 340, 64); T(x, U(p[4]), 0, 14, { size: 40, weight: 800, align: "center", ls: 3, max: 310 }); x.restore();
+      scorersOf(k ? "a" : "h").forEach(function (l, j) { T(x, U(l), p[0] + pw / 2, py + ph + 70 + j * 42, { size: 32, weight: 700, align: "center", ls: 3, color: p[1] }); });
+    });
+    T(x, U(f.comp), 70, H * 0.075, { size: 34, weight: 800, color: dh, ls: 3, max: W * 0.4 }); T(x, U(f.date), W - 70, H * 0.075, { size: 34, weight: 800, color: da, ls: 3, align: "right", max: W * 0.4 });
+    crest(x, W / 2 - 80, H * 0.9, 110, hc, ST.crest.home); crest(x, W / 2 + 80, H * 0.9, 110, ac, ST.crest.away);
+    x.restore();
+  }
+  function drawScoreRed(x) {
+    var f = ST.f, hc = CLUBS[ST.home], ac = CLUBS[ST.away], acc = accent(), n = nums(), i;
+    photoOr(x, 0, 0, W, H, "#050a14", "#16263a", 0.25);
+    if (!ST.photo.a) { var rg = x.createRadialGradient(W * 0.2, H * 0.5, 10, W * 0.2, H * 0.5, W * 0.6); rg.addColorStop(0, "rgba(255,255,255,.7)"); rg.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = rg; x.fillRect(0, 0, W, H); }
+    var by = H * 0.585; x.fillStyle = rgba(acc, 0.82); x.fillRect(0, by, W, H - by);
+    x.save(); posShift(x);
+    var w2 = f.status === "FT" ? ["FINAL", "SCORE"] : words();
+    T(x, w2[0], 80, H * 0.185, { size: 250, weight: 900, color: acc, stroke: "rgba(0,0,0,.35)", sw: 8, max: W * 0.5 }); T(x, w2[1], 80, H * 0.185 + 250, { size: 250, weight: 900, max: W * 0.55 });
+    x.save(); x.translate(W / 2, by); x.rotate(-0.012); x.fillStyle = "#fff"; x.fillRect(-W * 0.35, -85, W * 0.7, 170);
+    crest(x, -W * 0.2, 0, 130, hc, ST.crest.home); crest(x, W * 0.2, 0, 130, ac, ST.crest.away); T(x, "VS", 0, 38, { size: 110, weight: 900, italic: true, align: "center", color: "#061418" }); x.restore();
+    var sb = by + 85 + 235; T(x, n[0] + " - " + n[1], W / 2, sb, { size: 270, weight: 700, align: "center", max: W * 0.7 });
+    scorersOf("h").concat(scorersOf("a")).slice(0, 4).forEach(function (l, j) { T(x, l, W * 0.47, sb + 60 + j * 40, { size: 36, weight: 700, align: "right", color: "rgba(255,255,255,.92)" }); });
+    for (i = 0; i < 3; i++) { x.strokeStyle = "#fff"; x.lineWidth = 14; x.lineCap = "round"; x.beginPath(); x.moveTo(W * 0.09, by + 120 + i * 60); x.lineTo(W * 0.09 + 36, by + 156 + i * 60); x.moveTo(W * 0.09 + 36, by + 120 + i * 60); x.lineTo(W * 0.09, by + 156 + i * 60); x.stroke(); }
+    x.fillStyle = "#fff"; [[0.86, 0.66], [0.94, 0.7], [0.9, 0.8]].forEach(function () { });
+    x.beginPath(); x.moveTo(W * 0.93, by + 110); x.lineTo(W * 0.8, by + 330); x.lineTo(W * 0.86, by + 320); x.lineTo(W * 0.78, by + 470); x.lineTo(W * 0.9, by + 300); x.lineTo(W * 0.84, by + 305); x.closePath(); x.fill();
+    T(x, U(f.tagline), W / 2, H - 40, { size: 38, weight: 700, align: "center", ls: 3, max: W * 0.55 }); x.restore();
+  }
+  function drawScoreMinimal(x) {
+    var f = ST.f, hc = CLUBS[ST.home], ac = CLUBS[ST.away], n = nums(), base = deepc(hc), navy = shade(base, -0.4), r = rng(3), i;
+    x.fillStyle = "#fbfaf6"; x.fillRect(0, 0, W, H); var g = x.createLinearGradient(0, H * 0.55, 0, H); g.addColorStop(0, rgba(base, 0)); g.addColorStop(1, rgba(base, 0.6)); x.fillStyle = g; x.fillRect(0, H * 0.55, W, H * 0.45);
+    for (i = 0; i < 6; i++) { var tx = W * (0.08 + r() * 0.84), ty = H * (0.1 + r() * 0.8), ts = 14 + r() * 26; x.fillStyle = base; x.beginPath(); x.moveTo(tx, ty); x.lineTo(tx + ts, ty + ts * 0.5); x.lineTo(tx, ty + ts); x.closePath(); x.fill(); }
+    x.save(); posShift(x);
+    var w2 = words(), s1 = Math.min(300, H * 0.22, (W - 160) / (measure(x, w2[0] + w2[1], 100, { weight: 800 }) / 100)), a = measure(x, w2[0], s1, { weight: 800 }), b = measure(x, w2[1], s1, { weight: 800 }), sx = (W - a - b) / 2;
+    T(x, U(cname("home")) + "   VS   " + U(cname("away")), W / 2, H * 0.26, { size: 38, weight: 700, align: "center", ls: 14, color: navy, max: W - 140 });
+    T(x, w2[0], sx, H * 0.26 + s1 * 0.82, { size: s1, weight: 800, color: navy }); T(x, w2[1], sx + a, H * 0.26 + s1 * 0.82, { size: s1, weight: 800, color: base });
+    var s2 = s1 * 1.3, sy = H * 0.55 + s2 * 0.35, wA = measure(x, String(n[0]), s2, { weight: 700 }), wB = measure(x, String(n[1]), s2, { weight: 700 }), wd = measure(x, "-", s2, { weight: 700 }), s0 = (W - wA - wB - wd) / 2;
+    T(x, String(n[0]), s0, sy, { size: s2, weight: 700, color: navy }); T(x, "-", s0 + wA, sy, { size: s2, weight: 700, color: navy }); T(x, String(n[1]), s0 + wA + wd, sy, { size: s2, weight: 700, color: base });
+    crest(x, W / 2, H * 0.75, 140, hc, ST.crest.home); T(x, U(f.tagline), W / 2, H * 0.83, { size: 34, weight: 700, align: "center", ls: 12, color: navy, max: W - 140 }); x.restore();
+  }
+  function drawScoreDiag(x) {
+    var f = ST.f, hc = CLUBS[ST.home], ac = CLUBS[ST.away], n = nums(), d = deepc(hc), w2 = words();
+    x.fillStyle = "#f1f1ee"; x.fillRect(0, 0, W, H);
+    function tri(a) { x.save(); x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(a[2], a[3]); x.lineTo(a[4], a[5]); x.closePath(); x.clip(); x.fillStyle = shade(d, -0.3); x.fillRect(0, 0, W, H); if (ST.photo.a) { x.globalAlpha = 0.55; cover(x, ST.photo.a, 0, 0, W, H, ST.pos.a); x.globalAlpha = 1; } x.fillStyle = rgba(d, 0.5); x.fillRect(0, 0, W, H); x.restore(); }
+    tri([0, 0, W * 0.3, 0, 0, H * 0.36]); tri([W, H, W * 0.7, H, W, H * 0.64]);
+    x.save(); x.translate(46, H * 0.8); x.rotate(-Math.PI / 2); T(x, w2[0] + w2[1], 0, 0, { size: 110, weight: 900, italic: true, color: "rgba(255,255,255,.0)", stroke: "rgba(255,255,255,.55)", sw: 3 }); x.restore();
+    x.save(); posShift(x);
+    T(x, w2[0], W / 2, H * 0.17, { size: 170, weight: 900, italic: true, align: "center", color: d }); T(x, w2[1], W / 2, H * 0.17 + 140, { size: 170, weight: 900, italic: true, align: "center", color: d });
+    var py = H * 0.43, ph = H * 0.34;
+    x.fillStyle = shade(d, 0.08); x.fillRect(W * 0.21, py + ph * 0.1, W * 0.13, ph * 0.8); x.fillRect(W * 0.66, py + ph * 0.1, W * 0.13, ph * 0.8); x.fillStyle = d; x.fillRect(W * 0.33, py, W * 0.34, ph);
+    T(x, n[0] + "-" + n[1], W / 2, py + ph * 0.72, { size: ph * 0.78, weight: 800, align: "center", max: W * 0.32 });
+    crest(x, W * 0.275, py + ph / 2, 100, hc, ST.crest.home); crest(x, W * 0.725, py + ph / 2, 100, ac, ST.crest.away);
+    scorersOf("h").forEach(function (l, j) { T(x, U(l), W * 0.3, py + ph + 56 + j * 42, { size: 32, weight: 700, align: "center", ls: 2, color: "#222" }); });
+    scorersOf("a").forEach(function (l, j) { T(x, U(l), W * 0.7, py + ph + 56 + j * 42, { size: 32, weight: 700, align: "center", ls: 2, color: "#222" }); });
+    x.restore();
+  }
+  function drawScoreBrush(x) {
+    var f = ST.f, hc = CLUBS[ST.home], ac = CLUBS[ST.away], acc = accent(), n = nums(), base = lum(hc.b) < 0.3 ? hc.b : "#0a1a8f", r = rng(21), i, w2 = words();
+    var g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, shade(base, -0.1)); g.addColorStop(1, shade(base, -0.45)); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    if (ST.photo.a) { x.globalAlpha = 0.18; cover(x, ST.photo.a, 0, 0, W, H, ST.pos.a); x.globalAlpha = 1; }
+    function strokes(cx, cy, ang, len, cnt) { for (var k = 0; k < cnt; k++) { var o = (k - cnt / 2) * 14 + r() * 10, l = len * (0.5 + r() * 0.6); x.save(); x.translate(cx, cy); x.rotate(ang + (r() - 0.5) * 0.05); x.beginPath(); x.moveTo(0, o); x.lineTo(l, o + 4 + r() * 6); x.lineTo(l, o + 6 + r() * 8); x.lineTo(0, o + 12 + r() * 8); x.closePath(); x.fillStyle = acc; x.fill(); x.restore(); } }
+    strokes(W * 0.62, -40, 0.82, W * 0.7, 22); strokes(-40, H * 0.68, 0.7, W * 0.55, 20);
+    x.fillStyle = rgba(acc, 0.5); for (i = 0; i < 420; i++) { var hx = W * 0.62 + r() * W * 0.38, hy = r() * H * 0.22; if (hx - W * 0.62 + hy * 0.9 < W * 0.2) continue; x.beginPath(); x.arc(hx, hy, 2.2, 0, 7); x.fill(); }
+    x.save(); posShift(x);
+    T(x, w2[0] + w2[1], 60, H * 0.145, { size: 190, weight: 900, color: acc, stroke: "#fff", sw: 3, max: W * 0.66 });
+    T(x, U(f.comp), W * 0.5, H * 0.235, { size: 52, weight: 800, align: "center", max: W * 0.5 });
+    var cy = H * 0.57, sz = Math.min(560, H * 0.4);
+    T(x, U(cname("home")), W * 0.14, cy - 90, { size: 52, weight: 800, align: "center", max: 220 }); T(x, U(cname("away")), W * 0.86, cy - 90, { size: 52, weight: 800, align: "center", max: 220 });
+    crest(x, W * 0.14, cy + 30, 200, hc, ST.crest.home); crest(x, W * 0.86, cy + 30, 200, ac, ST.crest.away);
+    T(x, String(n[0]), W * 0.375, cy + sz * 0.33, { size: sz, weight: 700, align: "center", color: acc }); T(x, String(n[1]), W * 0.625, cy + sz * 0.33, { size: sz, weight: 700, align: "center", color: acc });
+    x.fillStyle = "#fff"; x.fillRect(W / 2 - 2, cy - sz * 0.45, 4, sz * 1.5);
+    scorersOf("h").forEach(function (l, j) { T(x, U(l), W * 0.475, cy + sz * 0.33 + 60 + j * 38, { size: 32, weight: 700, align: "right" }); });
+    scorersOf("a").forEach(function (l, j) { T(x, U(l), W * 0.525, cy + sz * 0.33 + 60 + j * 38, { size: 32, weight: 700 }); });
+    T(x, U(f.tagline), W / 2, H - 90, { size: 36, weight: 800, align: "center", color: acc, ls: 3, max: W * 0.5 }); x.restore();
+  }
+  function goalName() { var p = (ST.f.player || "Player").trim().split(/\s+/), l = p.pop() || ""; return [p.join(" "), l]; }
+  function drawGoalGiant(x) {
+    var f = ST.f, hc = CLUBS[ST.home], ac = CLUBS[ST.away], nm = goalName(), n = nums();
+    photoOr(x, 0, 0, W, H, shade(deepc(hc), -0.2), "#031820", 0.12);
+    x.save(); posShift(x);
+    T(x, U(nm[0]), 110, H * 0.2, { size: 44, weight: 500, ls: 6 }); T(x, U(nm[1]), 110, H * 0.2 + 50, { size: 50, weight: 900, ls: 4 }); T(x, f.minute || "", 110, H * 0.2 + 110, { size: 40, weight: 500, color: "rgba(255,255,255,.7)" });
+    var gs = Math.min(H * 0.27, W * 0.42); x.save(); x.shadowColor = "rgba(0,0,0,.25)"; x.shadowBlur = 40;
+    T(x, "GO", -10, H * 0.6, { size: gs, weight: 800, color: "#fff" }); T(x, "AL", W * 0.46, H * 0.6 + gs * 0.8, { size: gs, weight: 800, color: "#fff" }); x.restore();
+    x.fillStyle = "rgba(255,255,255,.8)"; x.fillRect(110, H * 0.75, W * 0.36, 2); x.fillRect(110, H * 0.835, W * 0.36, 2);
+    T(x, U(cname("home")), 110, H * 0.775, { size: 40, weight: 800, ls: 2, max: 330 }); T(x, String(n[0]), 110 + W * 0.36, H * 0.775, { size: 40, weight: 700, align: "right" });
+    T(x, U(cname("away")), 110, H * 0.815, { size: 40, weight: 500, ls: 2, max: 330 }); T(x, String(n[1]), 110 + W * 0.36, H * 0.815, { size: 40, weight: 500, align: "right" });
+    x.restore();
+    T(x, U(f.comp), 130, H - 70, { size: 28, weight: 700, ls: 4, max: W * 0.4 });
+  }
+  function drawGoalEcho(x) {
+    var f = ST.f, hc = CLUBS[ST.home], ac = CLUBS[ST.away], acc = accent(), nm = f.player || "Player";
+    var g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, shade(acc, 0.25)); g.addColorStop(0.6, acc); g.addColorStop(1, shade(acc, -0.45)); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    if (ST.photo.a) { x.globalAlpha = 0.22; cover(x, ST.photo.a, 0, 0, W, H, ST.pos.a); x.globalAlpha = 1; }
+    var r = rng(4); for (var i = 0; i < 2500; i++) { x.fillStyle = r() > 0.5 ? "rgba(255,255,255,.05)" : "rgba(0,0,0,.05)"; x.fillRect(r() * W, r() * H, 2, 2); }
+    x.save(); posShift(x);
+    crest(x, W / 2 - 55, H * 0.075, 76, hc, ST.crest.home); crest(x, W / 2 + 55, H * 0.075, 76, ac, ST.crest.away);
+    var s = Math.min(W * 0.23, H * 0.17), cy = H * 0.46;
+    [[-1, 1], [0, 0], [1, 1]].forEach(function (p) { var y = cy + p[0] * s * 1.0 + s * 0.35; if (p[1]) T(x, "GOAL!", W / 2, y, { size: s, weight: 900, italic: true, align: "center", color: "rgba(255,255,255,0)", stroke: "rgba(255,255,255,.5)", sw: 3, max: W - 140 }); else T(x, "GOAL!", W / 2, y, { size: s * 1.05, weight: 900, italic: true, align: "center", max: W - 140 }); });
+    var ny = H * 0.8, nz = T(x, U(nm), 100, ny, { size: 64, weight: 900, italic: true, max: W * 0.55 }), nw = measure(x, U(nm), nz, { weight: 900, italic: true });
+    var mw = measure(x, f.minute || "", 36, { weight: 700 }) + 30; x.fillStyle = shade(acc, -0.6); x.fillRect(100 + nw + 16, ny - 46, mw, 52); T(x, f.minute || "", 100 + nw + 31, ny - 6, { size: 36, weight: 700 });
+    if (f.assist) T(x, "(" + U(f.assist) + ")", 100, ny + 56, { size: 44, weight: 700, italic: true, max: W * 0.7 }); x.restore();
+  }
+  function drawGoalSide(x) {
+    var f = ST.f, hc = CLUBS[ST.home], ac = CLUBS[ST.away], acc = accent(), ink = inkOn(acc), left = f.side !== "right", pw = Math.round(W * 0.42), px = left ? 0 : W - pw, n = nums();
+    x.fillStyle = acc; x.fillRect(0, 0, W, H);
+    if (ST.photo.a) { x.save(); x.beginPath(); x.rect(left ? pw : 0, 0, W - pw, H); x.clip(); cover(x, ST.photo.a, left ? pw : 0, 0, W - pw, H, ST.pos.a); x.restore(); } else placeholder(x, left ? pw : 0, 0, W - pw, H, "ADD PLAYER PHOTO");
+    x.fillStyle = acc; x.fillRect(px, 0, pw, H);
+    var r = rng(8); for (var i = 0; i < 700; i++) { x.fillStyle = "rgba(0,0,0,.05)"; x.fillRect(px + r() * pw, r() * H, 2, 2); }
+    x.save(); posShift(x);
+    x.save(); x.translate(px + pw * 0.05 + pw * 0.5, H * 0.55); x.rotate(-Math.PI / 2); x.globalAlpha = 0.14; T(x, "GOAL!", 40, pw * 0.4 + 60, { size: pw * 1.1, weight: 900, italic: true, align: "center", color: ink, max: H * 0.7 }); x.globalAlpha = 1;
+    T(x, "GOAL!", 0, pw * 0.36, { size: pw * 1.05, weight: 900, italic: false, align: "center", color: ink, max: H * 0.66 }); x.restore();
+    crest(x, px + 90, 110, 120, hc, ST.crest.home); crest(x, px + 230, 110, 120, ac, ST.crest.away);
+    T(x, (f.minute || "") + "  " + (f.player || ""), px + 60, H - 96, { size: 74, weight: 700, italic: true, color: ink, max: W - 140 });
+    T(x, U(CLUBS[ST.home].s) + " " + n[0] + " – " + n[1] + " " + U(CLUBS[ST.away].s), px + 60, H - 40, { size: 34, weight: 700, ls: 4, color: ink }); x.restore();
+  }
+  function drawGoalFramed(x) {
+    var f = ST.f, hc = CLUBS[ST.home], ac = CLUBS[ST.away], acc = accent(), n = nums(), nm = U(f.player || "Player").split("").join(" ");
+    x.fillStyle = "#1b1b1b"; x.fillRect(0, 0, W, H); x.fillStyle = "#050505"; [[0.0, 0.0, 0.34, 0.0, 0.0, 0.6], [W, 0, W * 0.66, 0, W, H * 0.62]].forEach(function (p) { }); 
+    x.beginPath(); x.moveTo(0, H * 0.72); x.lineTo(W * 0.2, H); x.lineTo(0, H); x.closePath(); x.fill(); x.beginPath(); x.moveTo(W, H * 0.25); x.lineTo(W, H * 0.62); x.lineTo(W * 0.86, H * 0.9); x.lineTo(W * 0.88, H * 0.4); x.closePath(); x.fill();
+    var fx = W * 0.145, fy = H * 0.115, fw = W * 0.71, fh = H * 0.775;
+    photoOr(x, fx, fy, fw, fh, shade(acc, -0.1), shade(acc, -0.6), 0);
+    x.save(); posShift(x);
+    var gg = x.createLinearGradient(0, H * 0.02, 0, H * 0.28); gg.addColorStop(0, shade(acc, 0.25)); gg.addColorStop(1, shade(acc, -0.15));
+    T(x, "GOAL", W / 2, H * 0.215, { size: Math.min(330, H * 0.25), weight: 800, align: "center", color: gg, max: W * 0.82 });
+    x.save(); x.translate(W * 0.045, H * 0.5); x.rotate(-Math.PI / 2); T(x, nm, 0, 0, { size: 24, weight: 500, align: "center", ls: 6, max: H * 0.4 }); x.restore(); x.save(); x.translate(W * 0.955, H * 0.5); x.rotate(Math.PI / 2); T(x, nm, 0, 0, { size: 24, weight: 500, align: "center", ls: 6, max: H * 0.4 }); x.restore();
+    var bx = W * 0.26, bw = W * 0.48, bh = H * 0.1, by = H * 0.835; x.fillStyle = "#1b1b1b"; x.fillRect(bx, by, bw / 2, bh); x.fillStyle = acc; x.fillRect(bx + bw / 2, by, bw / 2, bh);
+    crest(x, bx + bw * 0.14, by + bh / 2, bh * 0.82, hc, ST.crest.home); crest(x, bx + bw * 0.86, by + bh / 2, bh * 0.82, ac, ST.crest.away);
+    T(x, String(n[0]), bx + bw * 0.38, by + bh * 0.72, { size: bh * 0.8, weight: 800, align: "center" }); T(x, String(n[1]), bx + bw * 0.62, by + bh * 0.72, { size: bh * 0.8, weight: 800, align: "center", color: inkOn(acc) });
+    T(x, f.minute || "", W / 2, by + bh + 38, { size: 30, weight: 600, align: "center", ls: 4, color: "rgba(255,255,255,.75)" }); x.restore();
+  }
+  function drawGoalGlitch(x) {
+    var f = ST.f, hc = CLUBS[ST.home], ac = CLUBS[ST.away], n = nums(), nm = goalName(), pc = shade(deepc(hc), -0.1), m = W * 0.08;
+    x.fillStyle = "#101319"; x.fillRect(0, 0, W, H);
+    if (ST.photo.a) { x.save(); try { x.filter = "grayscale(1)"; } catch (e) {} cover(x, ST.photo.a, 0, 0, W, H, ST.pos.a); x.filter = "none"; x.restore(); x.fillStyle = "rgba(0,0,0,.45)"; x.fillRect(0, 0, W, H); }
+    x.fillStyle = pc; x.fillRect(m, H * 0.06, W - 2 * m, H * 0.88);
+    x.strokeStyle = shade(pc, -0.3); x.lineWidth = 12; for (var i = 0; i < 9; i++) { x.beginPath(); x.moveTo(m, H * (0.3 + i * 0.07)); x.lineTo(W * 0.5, H * (0.5 + i * 0.01)); x.lineTo(W - m, H * (0.2 + i * 0.09)); x.stroke(); }
+    x.save(); posShift(x);
+    var fw = measure(x, U(nm[0]) + " ", 46, { weight: 300, ls: 12 });
+    T(x, U(nm[0]), W / 2 - (fw + measure(x, U(nm[1]), 46, { weight: 800, ls: 12 })) / 2, H * 0.2, { size: 46, weight: 400, ls: 12 }); T(x, U(nm[1]), W / 2 - (fw + measure(x, U(nm[1]), 46, { weight: 800, ls: 12 })) / 2 + fw, H * 0.2, { size: 46, weight: 800, ls: 12 });
+    var gs = Math.min(520, W * 0.5), gy = H * 0.6;
+    T(x, "GOAL", W / 2, gy, { size: gs, weight: 800, align: "center", color: "#e9e9ea", max: W - 2 * m - 20 });
+    [[gy - gs * 0.42, gy - gs * 0.28, -34], [gy - gs * 0.12, gy - gs * 0.02, 28]].forEach(function (b) { x.save(); x.beginPath(); x.rect(0, b[0], W, b[1] - b[0]); x.clip(); T(x, "GOAL", W / 2 + b[2], gy, { size: gs, weight: 800, align: "center", color: "#e9e9ea", max: W - 2 * m - 20 }); x.restore(); });
+    x.save(); x.beginPath(); x.rect(0, gy + 6, W, gs * 0.12); x.clip(); x.translate(0, gy * 2 + gs * 0.1); x.scale(1, -1); T(x, "GOAL", W / 2 + 20, gy, { size: gs, weight: 800, align: "center", color: "#e9e9ea", max: W - 2 * m - 20 }); x.restore();
+    crest(x, W * 0.3, H * 0.8, 150, hc, ST.crest.home); T(x, n[0] + "-" + n[1], W / 2, H * 0.8 + 34, { size: 120, weight: 600, align: "center", color: "#fff" }); crest(x, W * 0.7, H * 0.8, 150, ac, ST.crest.away);
+    T(x, f.minute || "", W / 2, H * 0.89, { size: 36, weight: 600, align: "center", ls: 6, color: "rgba(255,255,255,.7)" }); x.restore();
+  }
+
   /* ---------- logo ---------- */
   var LOGO = new Image(), HALO = null;
   LOGO.onload = function () {
@@ -401,10 +583,10 @@
   }
 
   var TPL = {
-    score: { draw: function (x) { (ST.f.sStyle === "classic" ? drawScore : drawScoreStadium)(x); }, photos: [["a", "Stadium or background photo"]], clubs: [["home", "Home club"], ["away", "Away club"]], live: true,
-      fields: [["sStyle", "Layout", "select", [["stadium", "Stadium photo"], ["classic", "Classic"]]], ["comp", "Competition", "text"], ["status", "Status", "select", [["FT", "Full time"], ["HT", "Half time"], ["LIVE", "Live"]]], ["liveMin", "Live minute", "text"], ["hsc", "Home score", "number"], ["asc", "Away score", "number"], ["hScorers", "Home scorers (one per line)", "area"], ["aScorers", "Away scorers (one per line)", "area"], ["venue", "Venue", "text"], ["date", "Date", "text"]] },
-    goal: { draw: function (x) { (ST.f.gStyle === "photo" ? drawGoal : drawGoalFrame)(x); }, photos: [["a", "Player photo"]], clubs: [["home", "Scoring club"], ["away", "Opponent"]],
-      fields: [["gStyle", "Layout", "select", [["frame", "Colour frame"], ["photo", "Full photo"]]], ["player", "Player name", "text"], ["number", "Shirt number", "number"], ["minute", "Minute", "text"], ["assist", "Assist line", "text"], ["hsc", "Scoreline, home", "number"], ["asc", "Scoreline, away", "number"]] },
+    score: { draw: function (x) { ({ stadium: drawScoreStadium, classic: drawScore, torn: drawScoreTorn, red: drawScoreRed, minimal: drawScoreMinimal, diag: drawScoreDiag, brush: drawScoreBrush })[ST.f.sStyle || "stadium"](x); }, photos: [["a", "Stadium or background photo"]], clubs: [["home", "Home club"], ["away", "Away club"]], live: true,
+      fields: [["sStyle", "Layout", "select", [["stadium", "Stadium photo"], ["torn", "Torn paper"], ["red", "Red split"], ["minimal", "Minimal"], ["diag", "Diagonal"], ["brush", "Brush stroke"], ["classic", "Classic"]]], ["gy", "Move graphics up / down", "range"], ["gx", "Move graphics left / right", "range"], ["tagline", "Footer text (some layouts)", "text"], ["comp", "Competition", "text"], ["status", "Status", "select", [["FT", "Full time"], ["HT", "Half time"], ["LIVE", "Live"]]], ["liveMin", "Live minute", "text"], ["hsc", "Home score", "number"], ["asc", "Away score", "number"], ["hScorers", "Home scorers (one per line)", "area"], ["aScorers", "Away scorers (one per line)", "area"], ["venue", "Venue", "text"], ["date", "Date", "text"]] },
+    goal: { draw: function (x) { ({ frame: drawGoalFrame, photo: drawGoal, giant: drawGoalGiant, echo: drawGoalEcho, side: drawGoalSide, framed: drawGoalFramed, glitch: drawGoalGlitch })[ST.f.gStyle || "frame"](x); }, photos: [["a", "Player photo"]], clubs: [["home", "Scoring club"], ["away", "Opponent"]],
+      fields: [["gStyle", "Layout", "select", [["frame", "Colour frame"], ["giant", "Giant letters"], ["echo", "Echo"], ["side", "Side panel"], ["framed", "Gold frame"], ["glitch", "Glitch"], ["photo", "Full photo"]]], ["side", "Panel side (side panel)", "select", [["left", "Left"], ["right", "Right"]]], ["gy", "Move graphics up / down", "range"], ["gx", "Move graphics left / right", "range"], ["player", "Player name", "text"], ["number", "Shirt number", "number"], ["minute", "Minute", "text"], ["assist", "Assist line", "text"], ["hsc", "Scoreline, home", "number"], ["asc", "Scoreline, away", "number"]] },
     sheet: { draw: function (x) { ({ split: drawSheetSplit, sky: drawSheetSky, emerald: drawSheetEmerald, classic: drawSheet })[ST.f.tStyle || "split"](x); }, photos: [["a", "Player photo"]], clubs: [["home", "Your club"], ["away", "Opponent"]],
       fields: [["tStyle", "Layout", "select", [["split", "Split panel"], ["sky", "Sky blue"], ["emerald", "Deep green"], ["classic", "Classic"]]], ["opp", "Opponent name", "text"], ["comp", "Competition", "text"], ["date", "Date", "text"], ["kick", "Kick-off", "text"], ["venue", "Venue", "text"], ["formation", "Formation", "select", Object.keys(FORMS).map(function (k) { return [k, k]; })], ["lineup", "Starting XI (one per line, goalkeeper first)", "area11"], ["subs", "Substitutes", "area"]] },
     formation: { draw: drawFormation, photos: [], clubs: [["home", "Your club"]],
@@ -441,6 +623,7 @@
   function fieldHtml(d) {
     var k = d[0], v = ST.f[k], t = d[2], h;
     if (t === "select") h = "<select data-f=\"" + k + '">' + d[3].map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(v) === o[0] ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") + "</select>";
+    else if (t === "range") h = '<input type="range" min="0" max="100" step="1" data-f="' + k + '" value="' + (v === "" ? 50 : v) + '">';
     else if (t.indexOf("area") === 0) h = '<textarea rows="' + (t === "area11" ? 11 : t === "area8" ? 8 : 3) + '" data-f="' + k + '">' + esc(v) + "</textarea>";
     else h = '<input type="' + t + '" data-f="' + k + '" value="' + esc(v) + '"' + (t === "number" ? ' inputmode="numeric" min="0"' : "") + ">";
     return '<label class="st-f"><span>' + d[1] + "</span>" + h + "</label>";
@@ -466,7 +649,7 @@
   function wire() {
     ctl.addEventListener("input", function (e) {
       var t = e.target;
-      if (t.dataset.f) { ST.f[t.dataset.f] = t.type === "number" ? (t.value === "" ? "" : +t.value) : t.value; }
+      if (t.dataset.f) { ST.f[t.dataset.f] = (t.type === "number" || t.type === "range") ? (t.value === "" ? "" : +t.value) : t.value; }
       else if (t.dataset.pos) { ST.pos[t.dataset.pos][t.dataset.axis] = +t.value; }
       else if (t.hasAttribute("data-logo")) { ST.logoPos = t.value; }
       schedule();
